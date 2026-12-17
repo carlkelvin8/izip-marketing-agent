@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/* Capiz: pearl panes in a dark lattice by day, lit from inside at night. */
+:root {
+  color-scheme: light dark;
+  --pearl: light-dark(#f0f3f0, #0f1a21);
+  --pane: light-dark(#fbfcfa, #17252e);
+  --lattice: light-dark(#c3cec9, #30444f);
+  --edge: light-dark(#7a8b87, #6b8390);
+  --ink: light-dark(#14232b, #e8efec);
+  --soft: light-dark(#4c5d64, #a4b7bd);
+  --lagoon: light-dark(#0b5a76, #86cbe2);
+  --on-lagoon: light-dark(#ffffff, #0c1c25);
+  --wash: light-dark(#dfeaec, #1f3540);
+  --lit: light-dark(#f7d98a, #e9b949);
+  --on-lit: light-dark(#33260a, #231903);
+  --good: light-dark(#1a6b43, #84d0a2);
+  --bad: light-dark(#a82c22, #f39c90);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-pearl: var(--pearl);
+  --color-pane: var(--pane);
+  --color-lattice: var(--lattice);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-lagoon: var(--lagoon);
+  --color-on-lagoon: var(--on-lagoon);
+  --color-wash: var(--wash);
+  --color-lit: var(--lit);
+  --color-on-lit: var(--on-lit);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-family), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--pearl);
+    color: var(--ink);
+    font-family: var(--font-family), system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    line-height: 1.5;
+  }
+  h1 {
+    font-size: 1.75rem;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  h3 {
+    font-weight: 650;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--lagoon);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(8 18 24 / 0.6);
+  }
+  ::selection {
+    background: var(--lit);
+    color: var(--on-lit);
+  }
+}
+
+@utility field {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  background: var(--pane);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  &::placeholder {
+    color: var(--soft);
+  }
+  &:disabled {
+    background: var(--pearl);
+    color: var(--soft);
+  }
+}
+
+@utility working {
+  animation: working 1.4s ease-in-out infinite alternate;
+}
+@keyframes working {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* The one set piece: panes on the front page light up in the order the work happens. */
+@utility pane-lit {
+  animation: light-up 500ms ease-out backwards;
+  animation-delay: calc(var(--i) * 110ms + 250ms);
+}
+@keyframes light-up {
+  from {
+    background: var(--pane);
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
