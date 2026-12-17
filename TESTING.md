@@ -12,7 +12,7 @@ For the journey, start the backend (`python -m dev.run`) and the web app on port
 security policy is stricter there:
 
 ```
-cd web && npm run build && cp -r .next/static .next/standalone/.next/
+cd web && npm run build && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/
 cd .next/standalone
 API_URL=http://127.0.0.1:8000 AUTH_URL=http://127.0.0.1:9999 HOSTNAME=localhost PORT=3100 node server.js
 ```
