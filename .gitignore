@@ -13,3 +13,5 @@ backend/.pgdata/
 *.log
 *.tsbuildinfo
 test-results/
+!web/.env.development
+next-env.d.ts
