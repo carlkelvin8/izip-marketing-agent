@@ -54,7 +54,7 @@ with sync_playwright() as p:
     email = f"e2e-{int(time.time())}@example.test"
     page.goto(f"{BASE}/register")
     page.get_by_label("Email").fill(email)
-    page.get_by_label("Password").fill("e2e test password")
+    page.get_by_label("Password", exact=True).fill("e2e test password")
     shot(page, "02-register")
     page.get_by_role("button", name="Create account").click()
 
@@ -172,7 +172,7 @@ with sync_playwright() as p:
     stranger = other.new_page()
     stranger.goto(f"{BASE}/register")
     stranger.get_by_label("Email").fill(f"other-{email}")
-    stranger.get_by_label("Password").fill("e2e test password")
+    stranger.get_by_label("Password", exact=True).fill("e2e test password")
     stranger.get_by_role("button", name="Create account").click()
     stranger.wait_for_url("**/onboarding")
     stranger.goto(home)

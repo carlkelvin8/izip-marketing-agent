@@ -1,61 +1,199 @@
-/* Sign in and create account, in the front page's blueprint look. Always light, like that page. */
+/* Sign in and create account: the form on a light page, and on wide screens a blue
+   blueprint board that shows what Izip does. Always light, like the front page. */
 .page {
   color-scheme: light;
-  display: grid;
   min-height: 100dvh;
-  padding: clamp(12px, 1.6vw, 28px);
-  background: #1f4fd6;
-  color: #fff;
+  background: #f6f7fb;
+  color: #0b1029;
   font-family: var(--font-landing), system-ui, sans-serif;
   font-size: 17px;
+  overflow-x: clip;
 }
-.sheet {
+.layout {
   display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 28px;
-  min-width: 0;
-  padding: clamp(20px, 3vw, 44px) clamp(20px, 4.6vw, 88px) clamp(24px, 4vw, 56px);
+  min-height: 100dvh;
+}
+
+/* The form side. */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 20px 20px 40px;
 }
 .logo {
   display: flex;
   align-items: center;
-  justify-self: start;
+  align-self: start;
   gap: 12px;
   min-height: 44px;
+  color: #1f4fd6;
   font-size: 20px;
   font-weight: 700;
 }
 .logo:focus-visible {
-  outline-color: #fff;
+  outline: 2px solid #1f4fd6;
+  outline-offset: 4px;
 }
-.body {
-  display: grid;
-  align-content: start;
-  gap: 24px;
+.main {
+  width: 100%;
+  max-width: 420px;
+  margin: auto 0;
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.say {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-.say h1 {
-  font-family: var(--font-display), Impact, "Arial Narrow", sans-serif;
-  font-size: clamp(44px, 12vw, 64px);
+.main h1 {
+  color: #1f4fd6;
+  font-family: var(--font-display), Impact, sans-serif;
+  font-size: clamp(56px, 6vw, 84px);
   font-weight: 400;
-  line-height: 0.94;
-  letter-spacing: 0.003em;
+  line-height: 0.92;
   text-transform: uppercase;
-  animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
-.izi {
-  width: 92px;
-  height: auto;
-  margin-bottom: -38px; /* sits on the form's top edge */
+.lede {
+  max-width: 34ch;
+  margin: 12px 0 32px;
+  color: #4b5372;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.switch {
+  margin-top: 24px;
+  color: #4b5372;
+}
+.switch a {
+  display: inline-block;
+  padding: 10px 0;
+  color: #2350d4;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.switch a:hover {
+  color: #1a3fae;
+}
+.switch a:focus-visible {
+  outline: 2px solid #2350d4;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.promise {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: #4b5372;
+  font-size: 14px;
+}
+.promise svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: #1a6b43;
 }
 
-/* The form keeps the app's own fields and messages; only its colours and shape change here.
-   Every app colour it uses is set, or dark mode would bring in its own. */
+/* The blue board: Izi, one line on what Izip does, and an example month. */
+.board {
+  display: none;
+}
+.layout .board {
+  border: 0;
+}
+.izi {
+  position: absolute;
+  top: 40px;
+  right: 48px;
+  width: clamp(200px, 18vw, 260px);
+  height: auto;
+  filter: drop-shadow(0 20px 24px rgb(6 18 70 / 0.45));
+  animation: bob 6s ease-in-out infinite;
+}
+.pitch {
+  max-width: 22ch;
+  margin-bottom: 28px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.month {
+  padding: 22px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 40px 80px -40px rgb(6 18 70 / 0.8);
+  color: #0b1029;
+}
+.monthTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+.badge {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #eef1fa;
+  color: #4b5372;
+  font-size: 13px;
+  font-weight: 600;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.days span {
+  height: 58px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #f4f6fc;
+  color: #6f7894;
+  font-size: 12px;
+}
+.days span[data-kind]::after {
+  content: "";
+  display: block;
+  height: 6px;
+  margin-top: 16px;
+  border-radius: 3px;
+}
+.days span[data-kind="planned"] {
+  background: #e3ebff;
+  color: #2350d4;
+  font-weight: 700;
+}
+.days span[data-kind="planned"]::after {
+  background: #2a5ce6;
+}
+.days span[data-kind="waiting"] {
+  background: #fff4dc;
+  color: #8a4b00;
+  font-weight: 700;
+}
+.days span[data-kind="waiting"]::after {
+  background: #f59e0b;
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 14px;
+  color: #4b5372;
+  font-size: 13px;
+}
+.key span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: #2a5ce6;
+}
+.key span[data-kind="waiting"]::before {
+  background: #f59e0b;
+}
+
+/* The form. */
 .panel {
   --ink: #0b1029;
   --soft: #4b5372;
@@ -68,48 +206,201 @@
   --pearl: #eef1fa;
   display: grid;
   gap: 24px;
-  width: 100%;
-  padding: clamp(24px, 3vw, 40px);
-  border-radius: 22px;
-  background: #fff;
   color: var(--ink);
 }
+.form {
+  display: grid;
+  gap: 20px;
+}
+.panel label {
+  font-size: 15px;
+}
+.control {
+  position: relative;
+}
+.lead {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  width: 20px;
+  height: 20px;
+  color: #7b84a3;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
 .panel input {
-  min-height: 52px;
-  border-radius: 12px;
+  min-height: 56px;
+  padding-left: 48px;
+  border: 1.5px solid #d6dbea;
+  border-radius: 14px;
+  background: #fff;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
-.panel button {
-  min-height: 52px;
-  border-radius: 12px;
+.panel input::placeholder {
+  color: #8b93ad;
 }
-.panel a {
-  display: inline-block;
-  padding: 10px 0;
+.panel input:hover {
+  border-color: #aab2cc;
+}
+.panel input:focus {
+  border-color: var(--lagoon);
+  outline: none;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgb(42 92 230 / 0.2);
+}
+.control:focus-within .lead {
+  color: var(--lagoon);
+}
+.panel input:user-invalid {
+  border-color: var(--bad);
+}
+.panel input:user-invalid:focus {
+  box-shadow: 0 0 0 4px rgb(168 44 34 / 0.16);
+}
+.panel .secret input {
+  padding-right: 96px;
+}
+.panel .secret button {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  transform: translateY(-50%);
+  color: var(--lagoon);
+  font-size: 15px;
+  font-weight: 600;
+}
+.panel .secret button:hover {
+  background: #e4e9f8;
+}
+.panel .secret button:focus-visible {
+  outline: 2px solid var(--lagoon);
+  outline-offset: 0;
+}
+.panel .secret svg {
+  width: 18px;
+  height: 18px;
+}
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  font-size: 14px;
+  transition: color 0.15s ease;
+}
+.rule svg {
+  width: 18px;
+  height: 18px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #e3e7f2;
+  color: transparent;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.rule[data-met] {
+  color: var(--good);
+}
+.rule[data-met] svg {
+  background: var(--good);
+  color: #fff;
+}
+.panel .submit {
+  min-height: 56px;
+  margin-top: 4px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #3468f0, #2350d4);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 12px 24px -12px rgb(35 80 212 / 0.8);
+  font-size: 17px;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
+}
+.panel .submit:hover:not(:disabled) {
+  opacity: 1;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 16px 28px -12px rgb(35 80 212 / 0.9);
+}
+.panel .submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+.panel .submit:focus-visible {
+  outline: 3px solid #0b1029;
+  outline-offset: 3px;
 }
 
-@media (min-width: 861px) {
-  .body {
-    grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
-    align-items: center;
-    align-content: center;
-    gap: clamp(32px, 5vw, 96px);
-  }
-  .say {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 36px;
-  }
-  .say h1 {
-    font-size: min(9vw, 20vh, 168px);
-  }
-  .izi {
-    width: clamp(130px, 13vw, 200px);
-    margin: 0;
+@media (min-width: 640px) {
+  .side {
+    padding: 32px clamp(32px, 6vw, 110px) 48px;
   }
 }
+@media (min-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .board {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: calc(100dvh - 32px);
+    margin: 16px;
+    padding: 48px;
+    overflow: hidden;
+    border-radius: 32px;
+    color: #fff;
+    animation: slide 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main,
+  .board,
+  .izi,
+  .panel input,
+  .panel .submit,
+  .rule,
+  .rule svg,
+  .lead {
+    animation: none;
+    transition: none;
+  }
+  .panel .submit:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(30%);
+    transform: translateY(24px);
+  }
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-8px);
   }
 }
