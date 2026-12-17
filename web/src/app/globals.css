@@ -114,18 +114,6 @@
   }
 }
 
-/* The one set piece: panes on the front page light up in the order the work happens. */
-@utility pane-lit {
-  animation: light-up 500ms ease-out backwards;
-  animation-delay: calc(var(--i) * 110ms + 250ms);
-}
-@keyframes light-up {
-  from {
-    background: var(--pane);
-    color: transparent;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
