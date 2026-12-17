@@ -1,0 +1,55 @@
+# The three processes against a Supabase project. For local development use: python -m dev.run
+# Put HTTPS in front of the web app; nothing else needs to be reachable from outside.
+x-backend: &backend
+  build: ./backend
+  restart: unless-stopped
+  read_only: true
+  tmpfs: /tmp
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+x-backend-env: &backend-env
+  IZIP_ENVIRONMENT: production
+  IZIP_DATABASE_URL: ${IZIP_DATABASE_URL:?}
+  IZIP_AUTH_ISSUER: ${IZIP_AUTH_ISSUER:?}
+  IZIP_AUTH_JWKS_URL: ${IZIP_AUTH_JWKS_URL:-}
+  IZIP_AUTH_JWT_SECRET: ${IZIP_AUTH_JWT_SECRET:-}
+
+services:
+  api:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      IZIP_LLM_PROVIDER: ${IZIP_LLM_PROVIDER:-none} # the name only; the key stays with the worker
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "worker.main"]
+    stop_grace_period: 60s
+    environment:
+      <<: *backend-env
+      IZIP_LLM_PROVIDER: ${IZIP_LLM_PROVIDER:-none}
+      IZIP_OPENAI_API_KEY: ${IZIP_OPENAI_API_KEY:-}
+      IZIP_ANTHROPIC_API_KEY: ${IZIP_ANTHROPIC_API_KEY:-}
+      IZIP_MODEL_LIGHT: ${IZIP_MODEL_LIGHT:-}
+      IZIP_MODEL_STANDARD: ${IZIP_MODEL_STANDARD:-}
+      IZIP_MODEL_DEEP: ${IZIP_MODEL_DEEP:-}
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      API_URL: http://api:8000
+      AUTH_URL: ${AUTH_URL:?}
+      AUTH_API_KEY: ${AUTH_API_KEY:?}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api:
+        condition: service_healthy

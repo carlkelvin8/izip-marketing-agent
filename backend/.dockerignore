@@ -1,0 +1,8 @@
+*
+!pyproject.toml
+!constraints.txt
+!izip_engine
+!marketing
+!api
+!worker
+**/__pycache__
