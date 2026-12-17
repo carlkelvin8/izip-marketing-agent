@@ -12,7 +12,7 @@ MODELS = {
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="IZIP_", env_file="../.env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="IZIP_", env_file="../.env", env_ignore_empty=True, extra="ignore")
 
     environment: Literal["development", "production"] = "production"
     database_url: SecretStr
@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     auth_jwt_secret: SecretStr | None = None  # legacy shared secret, and local development
 
     llm_provider: Literal["openai", "anthropic", "simulated", "none"] = "none"
+    # Only the worker calls the provider, so only the worker needs the key.
     openai_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
     # Optional overrides. Each model also needs a row in app.model_prices.
@@ -38,8 +39,6 @@ class Settings(BaseSettings):
             raise ValueError("auth_jwt_secret must have at least 32 characters")
         if self.environment == "production" and self.llm_provider == "simulated":
             raise ValueError("the simulated provider is for development only")
-        if self.llm_provider in ("openai", "anthropic") and not getattr(self, f"{self.llm_provider}_api_key"):
-            raise ValueError(f"{self.llm_provider}_api_key is required for this provider")
         return self
 
     def models(self) -> dict[str, str]:

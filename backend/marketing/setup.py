@@ -18,6 +18,8 @@ class NoProvider:
 
 
 def build_provider(settings: Settings) -> Provider:
+    if settings.llm_provider in ("openai", "anthropic") and not getattr(settings, f"{settings.llm_provider}_api_key"):
+        raise ValueError(f"{settings.llm_provider}_api_key is required for this provider")
     if settings.llm_provider == "openai" and settings.openai_api_key:
         from izip_engine.providers.openai_provider import OpenAIProvider
 

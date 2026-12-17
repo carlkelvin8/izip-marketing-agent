@@ -8,6 +8,7 @@ from support import calls, drive, make_runner, new_run, plan, says, verdict
 
 from api.main import create_app
 from api.settings import Settings
+from marketing.setup import build_provider
 from marketing.team import marketing_team
 
 SECRET = "test-secret-that-is-long-enough-for-hs256"
@@ -85,8 +86,18 @@ def test_production_refuses_unsafe_settings():
         settings(environment="production", auth_jwt_secret=None, auth_jwks_url="https://x.test/jwks")
     with pytest.raises(ValueError, match="auth_jwks_url or auth_jwt_secret"):
         settings(auth_jwt_secret=None)
+
+
+def test_only_the_process_that_calls_the_model_needs_its_key():
+    api_side = settings(llm_provider="openai")
     with pytest.raises(ValueError, match="openai_api_key"):
-        settings(llm_provider="openai")
+        build_provider(api_side)
+    assert build_provider(settings(llm_provider="openai", openai_api_key="test")).name == "openai"
+
+
+def test_empty_environment_values_count_as_unset(monkeypatch):
+    monkeypatch.setenv("IZIP_AUTH_JWKS_URL", "")
+    assert settings().auth_jwks_url is None
 
 
 def test_no_endpoint_except_health_is_public(client):
