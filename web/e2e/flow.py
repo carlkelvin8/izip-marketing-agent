@@ -38,6 +38,13 @@ with sync_playwright() as p:
 
     page.goto(BASE)
     page.wait_for_timeout(2000)
+    expect(page.get_by_role("heading", level=1)).to_contain_text("Your marketing team")
+    # The pictures live in public/, which a deployment can forget to copy.
+    for picture in page.locator("main img, footer img").all():
+        picture.scroll_into_view_if_needed()
+        expect(picture).to_have_js_property("complete", True)
+        assert picture.evaluate("i => i.naturalWidth") > 0, picture.get_attribute("src")
+    page.evaluate("window.scrollTo(0, 0)")
     shot(page, "01-landing")
 
     # A visitor without a session is sent to sign in.
