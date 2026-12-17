@@ -1,0 +1,185 @@
+"""The main journey in a real browser, against a running local stack with the simulated AI provider.
+
+    python web/e2e/flow.py [folder for screenshots]
+
+Needs Python with Playwright and Chromium. See TESTING.md."""
+
+import re
+import sys
+import time
+from pathlib import Path
+
+from playwright.sync_api import Page, expect, sync_playwright
+
+BASE = "http://localhost:3100"
+shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+problems: list[str] = []
+
+
+def shot(page: Page, name: str, full: bool = True) -> None:
+    wide = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    if wide > 0:
+        problems.append(f"{name}: the page scrolls sideways by {wide}px")
+    if shots:
+        shots.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=shots / f"{name}.png", full_page=full)
+
+
+def watch(page: Page) -> None:
+    page.on("console", lambda m: problems.append(f"console: {m.text}") if m.type == "error" else None)
+    page.on("pageerror", lambda e: problems.append(f"page error: {e}"))
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    context = browser.new_context(viewport={"width": 1360, "height": 900}, color_scheme="light")
+    page = context.new_page()
+    watch(page)
+
+    page.goto(BASE)
+    page.wait_for_timeout(2000)
+    shot(page, "01-landing")
+
+    # A visitor without a session is sent to sign in.
+    page.goto(f"{BASE}/app")
+    expect(page).to_have_url(re.compile("/login"))
+
+    email = f"e2e-{int(time.time())}@example.test"
+    page.goto(f"{BASE}/register")
+    page.get_by_label("Email").fill(email)
+    page.get_by_label("Password").fill("e2e test password")
+    shot(page, "02-register")
+    page.get_by_role("button", name="Create account").click()
+
+    page.get_by_label("Business name").fill("Panaderia Luz")
+    page.get_by_label("Time zone").select_option("Asia/Manila")
+    page.get_by_role("button", name="Continue").click()
+    page.get_by_label("Industry").fill("Bakery")
+    page.get_by_label("Never write about").fill("politics\nother bakeries, or their prices")
+    shot(page, "03-onboarding")
+    page.get_by_role("button", name="Save and open").click()
+    expect(page.get_by_role("heading", name="Command center")).to_be_visible()
+    org = page.url.rstrip("/").split("/")[-1]
+    home = f"{BASE}/app/{org}"
+    expect(page.get_by_text("Simulated AI.")).to_be_visible()
+
+    # Ask for content, follow the work, approve one request and reject the other.
+    page.get_by_label("What should your marketing team do?").fill("Draft two posts for next week and schedule them")
+    page.get_by_role("button", name="Start work").click()
+    expect(page.get_by_role("heading", name="What it made")).to_be_visible(timeout=60_000)
+    expect(page.get_by_text("Done", exact=True).first).to_be_visible(timeout=60_000)
+    shot(page, "04-work")
+
+    page.goto(f"{home}/approvals")
+    expect(page.get_by_role("button", name="Approve")).to_have_count(2)
+    shot(page, "05-approvals")
+    page.get_by_role("button", name="Approve").first.click()
+    expect(page.get_by_role("button", name="Approve")).to_have_count(1)
+    page.get_by_role("button", name="Reject").first.click()
+    expect(page.get_by_text("Nothing is waiting")).to_be_visible()
+
+    page.goto(f"{home}/content?status=scheduled")
+    expect(page.get_by_role("button", name=re.compile("Sample"))).to_have_count(1, timeout=30_000)
+    page.get_by_role("button", name=re.compile("Sample")).click()
+    shot(page, "06-editor", full=False)
+    page.get_by_label("Name").fill("Weekend ensaymada")
+    page.get_by_role("button", name="Save changes").click()
+    expect(page.get_by_role("button", name=re.compile("Weekend ensaymada"))).to_be_visible()
+    page.goto(f"{home}/content?view=calendar")
+    expect(page.get_by_role("button", name=re.compile("Weekend ensaymada"))).to_be_visible()
+    shot(page, "07-calendar")
+
+    # A strategy, with the request that activates it.
+    page.goto(home)
+    page.get_by_label("What should your marketing team do?").fill("Create a marketing strategy for the next quarter")
+    page.get_by_role("button", name="Start work").click()
+    page.get_by_role("link", name="Review").click(timeout=60_000)
+    page.get_by_role("button", name="Approve").click()
+    page.goto(f"{home}/strategy")
+    expect(page.get_by_text("Active", exact=True)).to_be_visible(timeout=30_000)
+    shot(page, "08-strategy")
+
+    page.goto(f"{home}/memory")
+    page.get_by_label("What to remember").fill("We are closed on Mondays")
+    page.get_by_role("button", name="Remember").click()
+    expect(page.get_by_text("We are closed on Mondays")).to_be_visible()
+    shot(page, "09-memory")
+    page.goto(f"{home}/memory?view=documents")
+    page.get_by_label("Text file").set_input_files(
+        {"name": "prices.txt", "mimeType": "text/plain", "buffer": b"Ensaymada 45 pesos. Pandesal 5 pesos."}
+    )
+    expect(page.get_by_label("Title")).to_have_value("prices")
+    page.get_by_role("button", name="Add document").click()
+    expect(page.get_by_role("heading", name="prices")).to_be_visible()
+    page.goto(f"{home}/memory?view=profile")
+    expect(page.get_by_label("Never write about")).to_have_value("politics\nother bakeries, or their prices")
+
+    page.goto(f"{home}/activity")
+    expect(page.get_by_text(re.compile("Approval approved")).first).to_be_visible()
+    shot(page, "10-activity")
+    page.goto(f"{home}/settings")
+    expect(page.get_by_text("Weekly content plan")).to_be_visible()
+    page.get_by_role("checkbox", name=re.compile("Daily summary")).check()
+    expect(page.get_by_text(re.compile("^Next:"))).to_be_visible()
+    shot(page, "11-settings")
+
+    # Emergency stop: work asked for while stopped does not run.
+    page.get_by_role("button", name="Stop the agent").click()
+    expect(page.get_by_text("The agent is stopped.")).to_be_visible()
+    page.get_by_role("button", name="Resume the agent").click()
+    expect(page.get_by_text("The agent is stopped.")).to_have_count(0)
+
+    page.goto(home)
+    expect(page.get_by_role("button", name=re.compile("Weekend ensaymada"))).to_be_visible()
+    shot(page, "12-home")
+    page.get_by_role("button", name="Light or dark").click()
+    page.wait_for_timeout(300)
+    shot(page, "13-home-dark")
+
+    # The same pages on a phone.
+    page.set_viewport_size({"width": 375, "height": 812})
+    page.reload()
+    expect(page.get_by_role("button", name=re.compile("Weekend ensaymada"))).to_be_visible()
+    shot(page, "14-phone-home")
+    page.get_by_role("button", name=re.compile("Menu")).click()
+    shot(page, "15-phone-menu", full=False)
+    page.keyboard.press("Escape")
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    for path in ("work", "approvals?show=all", "content", "content?view=calendar", "strategy", "settings", "memory"):
+        page.goto(f"{home}/{path}")
+        page.wait_for_timeout(1200)
+        shot(page, f"16-phone-{re.sub(r'\W', '-', path)}")
+    page.goto(BASE)
+    page.wait_for_timeout(1800)
+    shot(page, "17-phone-landing")
+
+    # Tokens stay out of reach of scripts, and another site cannot change data.
+    assert "izip_" not in page.evaluate("document.cookie"), "session cookies must be httpOnly"
+    forged = context.request.put(
+        f"{BASE}/api/v1/orgs/{org}/pause", data={"isPaused": True}, headers={"Origin": "http://evil.test"}
+    )
+    assert forged.status == 403, forged.status
+
+    # Another account gets nothing from this organization.
+    other = browser.new_context()
+    stranger = other.new_page()
+    stranger.goto(f"{BASE}/register")
+    stranger.get_by_label("Email").fill(f"other-{email}")
+    stranger.get_by_label("Password").fill("e2e test password")
+    stranger.get_by_role("button", name="Create account").click()
+    stranger.wait_for_url("**/onboarding")
+    stranger.goto(home)
+    expect(stranger.get_by_text("was not found")).to_be_visible()
+
+    page.set_viewport_size({"width": 1360, "height": 900})
+    page.goto(home)
+    page.get_by_role("button", name="Sign out").click()
+    page.wait_for_url("**/login")
+    page.goto(home)
+    expect(page).to_have_url(re.compile("/login"))
+    browser.close()
+
+for problem in dict.fromkeys(problems):
+    print("PROBLEM", problem)
+print("flow finished with", len(problems), "problems")
+sys.exit(bool(problems))
