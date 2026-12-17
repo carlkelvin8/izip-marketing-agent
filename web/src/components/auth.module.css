@@ -1,0 +1,115 @@
+/* Sign in and create account, in the front page's blueprint look. Always light, like that page. */
+.page {
+  color-scheme: light;
+  display: grid;
+  min-height: 100dvh;
+  padding: clamp(12px, 1.6vw, 28px);
+  background: #1f4fd6;
+  color: #fff;
+  font-family: var(--font-landing), system-ui, sans-serif;
+  font-size: 17px;
+}
+.sheet {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 28px;
+  min-width: 0;
+  padding: clamp(20px, 3vw, 44px) clamp(20px, 4.6vw, 88px) clamp(24px, 4vw, 56px);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.logo:focus-visible {
+  outline-color: #fff;
+}
+.body {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+}
+.say {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.say h1 {
+  font-family: var(--font-display), Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(44px, 12vw, 64px);
+  font-weight: 400;
+  line-height: 0.94;
+  letter-spacing: 0.003em;
+  text-transform: uppercase;
+  animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.izi {
+  width: 92px;
+  height: auto;
+  margin-bottom: -38px; /* sits on the form's top edge */
+}
+
+/* The form keeps the app's own fields and messages; only its colours and shape change here.
+   Every app colour it uses is set, or dark mode would bring in its own. */
+.panel {
+  --ink: #0b1029;
+  --soft: #4b5372;
+  --lagoon: #2a5ce6;
+  --on-lagoon: #fff;
+  --bad: #a82c22;
+  --good: #1a6b43;
+  --edge: #6f7894;
+  --pane: #fff;
+  --pearl: #eef1fa;
+  display: grid;
+  gap: 24px;
+  width: 100%;
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 22px;
+  background: #fff;
+  color: var(--ink);
+}
+.panel input {
+  min-height: 52px;
+  border-radius: 12px;
+}
+.panel button {
+  min-height: 52px;
+  border-radius: 12px;
+}
+.panel a {
+  display: inline-block;
+  padding: 10px 0;
+}
+
+@media (min-width: 861px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
+    align-items: center;
+    align-content: center;
+    gap: clamp(32px, 5vw, 96px);
+  }
+  .say {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 36px;
+  }
+  .say h1 {
+    font-size: min(9vw, 20vh, 168px);
+  }
+  .izi {
+    width: clamp(130px, 13vw, 200px);
+    margin: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(30%);
+  }
+}

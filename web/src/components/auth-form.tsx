@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { leaveTo, send, useAction } from "@/lib/api";
-import { Mark } from "./shell";
+import s from "./auth.module.css";
 import { Button, ErrorNote, Field, Notice } from "./ui";
 
+/** The form alone; AuthPage puts the blueprint around it. */
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const { busy, error, run } = useAction();
   const [confirm, setConfirm] = useState(false);
@@ -20,11 +21,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     });
   };
   return (
-    <main className="mx-auto grid min-h-dvh max-w-md content-center gap-6 p-6">
-      <Link href="/" className="flex items-center gap-2.5 text-lg font-bold">
-        <Mark /> Izip Marketing Agent
-      </Link>
-      <h1>{register ? "Create your account" : "Sign in"}</h1>
+    <div className={s.panel}>
       {confirm ? (
         <Notice tone="good">Check your inbox and open the link to confirm your email. Then sign in.</Notice>
       ) : (
@@ -60,6 +57,6 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           {register ? "Sign in" : "Create an account"}
         </Link>
       </p>
-    </main>
+    </div>
   );
 }

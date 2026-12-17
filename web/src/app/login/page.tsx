@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
-import { AuthForm } from "@/components/auth-form";
+import type { Metadata, Viewport } from "next";
+import { AuthPage } from "@/components/auth-page";
 
 export const metadata: Metadata = { title: "Sign in" };
 
+export const viewport: Viewport = { themeColor: "#1f4fd6" };
+
 export default function Page() {
-  return <AuthForm mode="login" />;
+  return <AuthPage mode="login" />;
 }
