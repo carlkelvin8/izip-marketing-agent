@@ -469,6 +469,15 @@ class ContentChanges(Body):
     posted_url: HttpUrl | None = None
 
 
+# Posted is a record of what happened, so nothing leaves it.
+NEXT_STATUS = {
+    "draft": {"scheduled", "posted", "archived"},
+    "scheduled": {"draft", "posted", "archived"},
+    "archived": {"draft"},
+    "posted": set(),
+}
+
+
 @router.patch("/orgs/{org_id}/content/{content_id}")
 def change_content(org_id: UUID, content_id: UUID, body: ContentChanges, user: User, db: Db) -> Json:
     changes = body.model_dump(exclude_unset=True)
@@ -482,6 +491,10 @@ def change_content(org_id: UUID, content_id: UUID, body: ContentChanges, user: U
         is_manager = ROLES.index(role) >= ROLES.index("manager")
         edits = {k: v for k, v in changes.items() if k in ("channel", "title", "body", "hashtags", "visual_brief")}
         target = changes.get("status") or item["status"]
+        if target != item["status"] and target not in NEXT_STATUS[item["status"]]:
+            raise ApiError(409, "not_allowed", f"An item that is {item['status']} cannot become {target}.")
+        if changes.get("scheduled_for") and target != "scheduled":
+            raise ApiError(422, "not_scheduled", "A time can only be set together with the scheduled status.")
 
         if edits:
             if item["status"] in ("posted", "archived"):

@@ -394,3 +394,29 @@ def test_a_crash_returns_a_generic_error(db, make_user, monkeypatch):
         response = c.get("/v1/me", headers={"Authorization": f"Bearer {token(make_user())}"})
     assert response.status_code == 500
     assert response.json() == {"error": {"code": "internal_error", "message": "Something went wrong on our side."}}
+
+
+def test_posted_content_is_a_permanent_record(as_user, admin, make_org, add_member):
+    org, owner = make_org()
+    editor = add_member(org, "editor")
+    path = f"/orgs/{org}/content/{make_item(admin, org)}"
+    assert as_user(owner)("PATCH", path, json={"status": "posted"}).status_code == 200
+    for user in (editor, owner):
+        for status in ("draft", "scheduled", "archived"):
+            body = {"status": status, "scheduledFor": "2099-01-01T09:00:00Z"}
+            assert as_user(user)("PATCH", path, json=body).json()["error"]["code"] == "not_allowed", (status, user)
+
+
+def test_archived_content_returns_as_a_draft_only(as_user, admin, make_org):
+    org, owner = make_org()
+    path = f"/orgs/{org}/content/{make_item(admin, org)}"
+    assert as_user(owner)("PATCH", path, json={"status": "archived"}).status_code == 200
+    assert as_user(owner)("PATCH", path, json={"status": "posted"}).status_code == 409
+    assert as_user(owner)("PATCH", path, json={"status": "draft"}).status_code == 200
+
+
+def test_a_time_without_scheduling_is_refused_instead_of_ignored(as_user, admin, make_org):
+    org, owner = make_org()
+    path = f"/orgs/{org}/content/{make_item(admin, org)}"
+    sent = as_user(owner)("PATCH", path, json={"scheduledFor": "2099-01-01T09:00:00Z"})
+    assert sent.status_code == 422
