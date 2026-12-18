@@ -35,6 +35,7 @@ def main() -> None:
         "IZIP_DEV_ADMIN_DSN": server.admin_dsn,
         "IZIP_AUTH_ISSUER": f"http://127.0.0.1:{AUTH_PORT}",
         "IZIP_AUTH_JWT_SECRET": local_secret(),
+        "IZIP_DEV_OUTBOX": str(DATA / "outbox.txt"),
     }
     uvicorn = [sys.executable, "-m", "uvicorn", "--factory", "--host", "127.0.0.1", "--port"]
     children = [
