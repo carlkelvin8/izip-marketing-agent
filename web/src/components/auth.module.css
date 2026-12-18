@@ -212,6 +212,10 @@
   display: grid;
   gap: 20px;
 }
+/* The live region stays on the page while empty; this cancels the panel gap it would add. */
+.status:empty {
+  margin-bottom: -24px;
+}
 .panel label {
   font-size: 15px;
 }
@@ -316,6 +320,52 @@
   background: var(--good);
   color: #fff;
 }
+.panel .forgot {
+  justify-self: start;
+  margin-top: -14px;
+  padding: 10px 0;
+  color: #2350d4;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.panel .forgot:hover,
+.panel .linkButton:hover:not(:disabled) {
+  color: #1a3fae;
+}
+.panel .forgot:focus-visible,
+.panel .linkButton:focus-visible {
+  outline: 2px solid #2350d4;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.sentTo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+.sentTo strong {
+  color: var(--ink);
+}
+.panel .linkButton {
+  min-height: 44px;
+  padding: 0;
+  color: #2350d4;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.panel .linkButton:disabled {
+  color: var(--soft);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: default;
+}
+
 .panel .submit {
   min-height: 56px;
   margin-top: 4px;

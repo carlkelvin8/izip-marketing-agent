@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { leaveTo, send, useAction } from "@/lib/api";
 import s from "./auth.module.css";
@@ -84,6 +85,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               </>
             )}
           </Field>
+          {register ? null : (
+            <Link href="/forgot" className={s.forgot}>
+              Forgot password?
+            </Link>
+          )}
           <ErrorNote message={error} />
           <Button type="submit" look="primary" busy={busy} className={s.submit}>
             {register ? "Create account" : "Sign in"}

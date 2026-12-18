@@ -87,10 +87,13 @@ export function Notice({
   tone = "info",
   children,
   action,
+  live = true,
 }: {
   tone?: "info" | "warn" | "bad" | "good";
   children: React.ReactNode;
   action?: React.ReactNode;
+  /** Pass false when the notice sits inside a live region that is always on the page. */
+  live?: boolean;
 }) {
   const Icon = { info: Info, warn: TriangleAlert, bad: CircleAlert, good: CircleCheck }[tone];
   const look = {
@@ -101,7 +104,7 @@ export function Notice({
   }[tone];
   return (
     <div
-      role={tone === "bad" ? "alert" : "status"}
+      role={live ? (tone === "bad" ? "alert" : "status") : undefined}
       className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-sm px-4 py-3 ${look}`}
     >
       <Icon aria-hidden className="size-5 shrink-0" />

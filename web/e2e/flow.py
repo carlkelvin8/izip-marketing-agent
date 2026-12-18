@@ -14,6 +14,7 @@ from playwright.sync_api import Page, expect, sync_playwright
 BASE = "http://localhost:3100"
 shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 problems: list[str] = []
+refused: list[str] = []  # the one refusal the journey causes on purpose
 
 
 def shot(page: Page, name: str, full: bool = True) -> None:
@@ -25,8 +26,16 @@ def shot(page: Page, name: str, full: bool = True) -> None:
         page.screenshot(path=shots / f"{name}.png", full_page=full)
 
 
-def watch(page: Page) -> None:
-    page.on("console", lambda m: problems.append(f"console: {m.text}") if m.type == "error" else None)
+def watch(page: Page, expected: str = "") -> None:
+    def on_console(message) -> None:
+        if message.type != "error":
+            return
+        if expected and expected in message.location.get("url", ""):
+            refused.append(message.text)
+        else:
+            problems.append(f"console: {message.text}")
+
+    page.on("console", on_console)
     page.on("pageerror", lambda e: problems.append(f"page error: {e}"))
 
 
@@ -184,6 +193,42 @@ with sync_playwright() as p:
     page.wait_for_url("**/login")
     page.goto(home)
     expect(page).to_have_url(re.compile("/login"))
+
+    # Forgot password: a code by email, a wrong code, the right code, then sign in with the new password.
+    # A fresh browser context: the one above still holds a session.
+    outbox = Path(__file__).resolve().parents[2] / "backend" / ".pgdata" / "outbox.txt"
+    new_password = "a brand new password"
+    forgot_context = browser.new_context(viewport={"width": 1360, "height": 900}, color_scheme="light")
+    forgot = forgot_context.new_page()
+    watch(forgot, expected="/api/auth/reset")  # the wrong code is refused on purpose
+    forgot.goto(f"{BASE}/login")
+    forgot.get_by_role("link", name="Forgot password?").click()
+    expect(forgot).to_have_url(re.compile("/forgot"))
+    forgot.get_by_label("Email").fill(email)
+    forgot.get_by_role("button", name="Send code").click()
+    expect(forgot.get_by_text("If that email has an account, we sent a 6-digit code.")).to_be_visible()
+    expect(forgot.get_by_label("Code")).to_be_focused()
+    lines = [line.split() for line in outbox.read_text().splitlines() if line.startswith(f"{email} ")]
+    code = lines[-1][1]
+    assert re.fullmatch(r"\d{6}", code), code
+    wrong = "000000" if code != "000000" else "111111"
+    forgot.get_by_label("Code").fill(wrong)
+    forgot.get_by_label("New password").fill(new_password)
+    shot(forgot, "02b-forgot")
+    forgot.get_by_role("button", name="Set new password").click()
+    expect(forgot.get_by_text("That code is wrong or has expired. Ask for a new one.")).to_be_visible()
+    forgot.get_by_label("Code").fill(code)
+    forgot.get_by_role("button", name="Set new password").click()
+    forgot.wait_for_url("**/app/**")
+    expect(forgot.get_by_role("heading", name="Command center")).to_be_visible()
+    forgot.get_by_role("button", name="Sign out").click()
+    forgot.wait_for_url("**/login")
+    forgot.get_by_label("Email").fill(email)
+    forgot.get_by_label("Password", exact=True).fill(new_password)
+    forgot.get_by_role("button", name="Sign in").click()
+    forgot.wait_for_url("**/app/**")
+    assert len(refused) == 1 and "400" in refused[0], refused
+    forgot_context.close()
     browser.close()
 
 for problem in dict.fromkeys(problems):

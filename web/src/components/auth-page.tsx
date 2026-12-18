@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AuthForm } from "./auth-form";
 import s from "./auth.module.css";
 import { blueprint, BrandMark, brandFonts, Izi } from "./brand";
+import { ResetForm } from "./reset-form";
 
 /* The example month on the blue side. It is a picture, not data: it is hidden from
    screen readers and labelled "Picture only" for everyone else. */
@@ -23,9 +24,15 @@ const COPY = {
     pitch: "Tell Izi about your business. Get a month of posts to approve.",
     other: ["Already have an account?", "/login", "Sign in"],
   },
+  forgot: {
+    title: "Reset password",
+    lede: "We will email you a 6-digit code.",
+    pitch: "Izi plans your month. You approve each post.",
+    other: ["Remembered it?", "/login", "Sign in"],
+  },
 } as const;
 
-export function AuthPage({ mode }: { mode: "login" | "register" }) {
+export function AuthPage({ mode }: { mode: "login" | "register" | "forgot" }) {
   const copy = COPY[mode];
   const [ask, href, label] = copy.other;
   return (
@@ -38,7 +45,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
           <div className={s.main}>
             <h1>{copy.title}</h1>
             <p className={s.lede}>{copy.lede}</p>
-            <AuthForm mode={mode} />
+            {mode === "forgot" ? <ResetForm /> : <AuthForm mode={mode} />}
             <p className={s.switch}>
               {ask} <Link href={href}>{label}</Link>
             </p>
