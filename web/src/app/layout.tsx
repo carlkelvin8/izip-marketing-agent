@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { brandFonts } from "@/components/brand";
 import "./globals.css";
 
@@ -10,7 +11,9 @@ export const viewport: Viewport = {
   themeColor: "#f6f7fb",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Every page renders per request, so Next.js can add the script nonce the security policy requires.
+  await connection();
   return (
     <html lang="en" className={brandFonts}>
       <body>{children}</body>
