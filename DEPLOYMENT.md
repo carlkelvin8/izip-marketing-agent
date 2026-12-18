@@ -12,6 +12,8 @@ project first.
 4. Check that `app` is **not** listed under exposed schemas in the Data API settings.
 5. In Auth: use asymmetric signing keys, require email confirmation, set the site URL, set up your own mail server, turn on
    leaked password protection, and review the rate limits.
+   Password reset sends a 6-digit code. Set the Reset Password email template body to use `{{ .Token }}`, for example
+   "Your Izip code is {{ .Token }}. It expires in 1 hour." Set the email OTP length to 6 and its expiry to 3600 seconds.
 
 Never run `backend/dev/bootstrap.sql` there.
 

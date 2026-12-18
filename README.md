@@ -34,6 +34,9 @@ This starts a real Postgres (data in `backend/.pgdata`), a local sign-in service
 `IZIP_LLM_PROVIDER` and its key in the environment before `python -m dev.run`. That costs money and sends the business
 profile to that provider.
 
+Without a mail server, password reset codes are written to `backend/.pgdata/outbox.txt` (one `email code` line each) and
+printed in the sign-in service's log.
+
 ## Layout
 
 | Folder | What is in it |
