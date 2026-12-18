@@ -1,6 +1,7 @@
 import type { Viewport } from "next";
 import Link from "next/link";
 import { blueprint, BrandMark, brandFonts, Izi } from "@/components/brand";
+import { HeroGlow } from "@/components/hero-glow";
 import s from "./landing.module.css";
 
 /* The front page wears the IzipCore website's look: blueprint hero, Anton headlines, Izi.
@@ -90,6 +91,7 @@ function ExampleMonth() {
 export default function Landing() {
   return (
     <div className={`${brandFonts} ${s.page}`}>
+      <div className={s.progress} aria-hidden="true" />
       <a href="#main" className={s.skip}>
         Skip to content
       </a>
@@ -116,6 +118,7 @@ export default function Landing() {
       <main id="main">
         <section className={s.hero}>
           <div className={`${blueprint} ${s.sheet}`}>
+            <HeroGlow className={s.glow} />
             <div className={s.drawing}>
               <div className={s.type}>
                 <h1>
@@ -124,7 +127,7 @@ export default function Landing() {
                     by <span className={s.srOnly}>{WAVE}</span>
                     <span aria-hidden="true">
                       {WAVE.split("").map((letter, i) => (
-                        <span key={i} className={s.letter}>
+                        <span key={i} className={s.letter} style={{ "--i": i } as React.CSSProperties}>
                           {letter}
                         </span>
                       ))}
