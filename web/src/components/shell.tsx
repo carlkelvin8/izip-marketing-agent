@@ -20,7 +20,7 @@ import { createContext, use, useState } from "react";
 import { can, leaveTo, type Me, type Org, send, useAction, useApi } from "@/lib/api";
 import { blueprint, BrandMark } from "./brand";
 import s from "./shell.module.css";
-import { Button, Dialog, Loaded, Notice } from "./ui";
+import { Button, Dialog, ErrorNote, Loaded, Notice } from "./ui";
 
 const OrgContext = createContext<{ org: Org; refresh: () => void } | null>(null);
 
@@ -41,18 +41,35 @@ const NAV = [
   ["/settings", "Settings", Settings],
 ] as const;
 
+/** Signing out asks first, so a stray click does not end the session. */
 function SignOut() {
-  const { busy, run } = useAction();
+  const { busy, error, run } = useAction();
+  const [asking, setAsking] = useState(false);
   const out = () =>
     run(async () => {
       await send("POST", "auth/logout", {});
       leaveTo("/login");
     });
   return (
-    <Button look="quiet" busy={busy} onClick={out} className="justify-start">
-      <LogOut aria-hidden className="size-5" />
-      Sign out
-    </Button>
+    <>
+      <Button look="quiet" onClick={() => setAsking(true)} className="justify-start">
+        <LogOut aria-hidden className="size-5" />
+        Sign out
+      </Button>
+      {asking ? (
+        <Dialog title="Sign out?" size="small" onClose={() => setAsking(false)}>
+          <p className="text-soft">You will need your email and password to sign in again.</p>
+          <ErrorNote message={error} />
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button onClick={() => setAsking(false)}>Cancel</Button>
+            <Button look="primary" busy={busy} onClick={out}>
+              <LogOut aria-hidden className="size-4" />
+              Sign out
+            </Button>
+          </div>
+        </Dialog>
+      ) : null}
+    </>
   );
 }
 

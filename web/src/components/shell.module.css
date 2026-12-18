@@ -32,3 +32,18 @@ aside.side {
   line-height: 1;
   text-transform: uppercase;
 }
+
+/* A dialog opened from the sidebar (such as "Sign out?") takes the page's colours back. */
+aside.side dialog {
+  --ink: #0b1029;
+  --soft: #4b5372;
+  --wash: #e3ebff;
+  --lagoon: #2350d4;
+  --on-lagoon: #ffffff;
+  --pane: #ffffff;
+  --pearl: #f6f7fb;
+  --edge: #6f7894;
+  --bad: #a82c22;
+  color: var(--ink);
+  color-scheme: light;
+}
