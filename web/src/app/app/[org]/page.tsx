@@ -110,7 +110,10 @@ export default function CommandCenter() {
   const [open, setOpen] = useState<Content | null>(null);
   const setup = me.data?.organizations.find((o) => o.id === org.id)?.isOnboarded === false && can(org.role, "manager");
 
-  const used = Math.min(100, (org.usage.monthMicros / Math.max(org.usage.monthLimitMicros, 1)) * 100);
+  // A limit of zero allows no AI work at all, so it counts as reached.
+  const limit = org.usage.monthLimitMicros;
+  const used = limit > 0 ? Math.min(100, (org.usage.monthMicros / limit) * 100) : 100;
+  const shownShare = used > 0 && used < 1 ? "Under 1%" : `${Math.round(used)}%`;
 
   return (
     <>
@@ -165,7 +168,7 @@ export default function CommandCenter() {
           icon={CircleDollarSign}
           tone="violet"
           value={usd(org.usage.monthMicros)}
-          label={`AI spent this month of ${usd(org.usage.monthLimitMicros)}`}
+          label="AI spent this month"
         >
           <span
             role="meter"
@@ -173,9 +176,18 @@ export default function CommandCenter() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(used)}
-            className="mt-1.5 block h-2 overflow-hidden rounded-full bg-wash"
+            aria-valuetext={`${shownShare} of the ${usd(org.usage.monthLimitMicros)} monthly limit`}
+            className="mt-2 block h-2 overflow-hidden rounded-full bg-wash"
           >
-            <span className="block h-full rounded-full bg-lagoon" style={{ width: `${used}%` }} />
+            <span
+              className={`block h-full rounded-full ${used >= 100 ? "bg-bad" : used >= 80 ? "bg-[#d99a00]" : "bg-lagoon"}`}
+              style={{ width: `${used}%` }}
+            />
+          </span>
+          <span className={`text-xs font-semibold ${used >= 100 ? "text-bad" : "text-soft"}`}>
+            {used >= 100
+              ? "Limit reached. Raise it in Settings."
+              : `${shownShare} of the ${usd(org.usage.monthLimitMicros)} limit`}
           </span>
         </Stat>
       </div>
