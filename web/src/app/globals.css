@@ -1,27 +1,21 @@
 @import "tailwindcss";
 
-/* Capiz: pearl panes in a dark lattice by day, lit from inside at night. */
+/* IzipCore: brand blue on a cool white. Warnings stay amber. The app has one, light, theme. */
 :root {
-  color-scheme: light dark;
-  --pearl: light-dark(#f0f3f0, #0f1a21);
-  --pane: light-dark(#fbfcfa, #17252e);
-  --lattice: light-dark(#c3cec9, #30444f);
-  --edge: light-dark(#7a8b87, #6b8390);
-  --ink: light-dark(#14232b, #e8efec);
-  --soft: light-dark(#4c5d64, #a4b7bd);
-  --lagoon: light-dark(#0b5a76, #86cbe2);
-  --on-lagoon: light-dark(#ffffff, #0c1c25);
-  --wash: light-dark(#dfeaec, #1f3540);
-  --lit: light-dark(#f7d98a, #e9b949);
-  --on-lit: light-dark(#33260a, #231903);
-  --good: light-dark(#1a6b43, #84d0a2);
-  --bad: light-dark(#a82c22, #f39c90);
-}
-:root[data-theme="light"] {
   color-scheme: light;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
+  --pearl: #f6f7fb;
+  --pane: #ffffff;
+  --lattice: #d6dbea;
+  --edge: #6f7894;
+  --ink: #0b1029;
+  --soft: #4b5372;
+  --lagoon: #2350d4;
+  --on-lagoon: #ffffff;
+  --wash: #e3ebff;
+  --lit: #f7d98a;
+  --on-lit: #33260a;
+  --good: #1a6b43;
+  --bad: #a82c22;
 }
 
 @theme inline {
@@ -41,14 +35,16 @@
   --color-on-lit: var(--on-lit);
   --color-good: var(--good);
   --color-bad: var(--bad);
-  --font-sans: var(--font-family), system-ui, sans-serif;
+  --font-sans: var(--font-landing), system-ui, sans-serif;
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.75rem;
 }
 
 @layer base {
   html {
     background: var(--pearl);
     color: var(--ink);
-    font-family: var(--font-family), system-ui, sans-serif;
+    font-family: var(--font-landing), system-ui, sans-serif;
     -webkit-text-size-adjust: 100%;
   }
   body {
@@ -58,14 +54,14 @@
   h1 {
     font-size: 1.75rem;
     line-height: 1.15;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
   h2 {
     font-size: 1.125rem;
     line-height: 1.3;
-    font-weight: 650;
+    font-weight: 800;
     letter-spacing: -0.01em;
   }
   h3 {
@@ -95,7 +91,7 @@
   font-size: 1rem;
   background: var(--pane);
   border: 1px solid var(--edge);
-  border-radius: 4px;
+  border-radius: 12px;
   &::placeholder {
     color: var(--soft);
   }

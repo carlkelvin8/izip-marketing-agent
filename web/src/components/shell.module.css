@@ -1,0 +1,34 @@
+/* The sidebar is IzipCore blueprint. It re-points the app's colour names
+   at white, so the links, buttons and the organization picker inside need no colours of their own. */
+aside.side {
+  border: 0;
+  --ink: #ffffff;
+  --soft: rgb(255 255 255 / 0.85);
+  --wash: rgb(255 255 255 / 0.14);
+  --lagoon: #ffffff;
+  --on-lagoon: #1f4fd6;
+  --pane: rgb(255 255 255 / 0.08);
+  --pearl: rgb(255 255 255 / 0.04);
+  --edge: rgb(255 255 255 / 0.7);
+  --bad: #ffd9d4;
+  color: #ffffff;
+  color-scheme: dark;
+}
+.side a[aria-current="page"] {
+  background: #ffffff;
+  color: #1f4fd6;
+}
+.side select option {
+  color: #0b1029;
+}
+
+/* Page titles inside the app, in the IzipCore display face like the front page and sign-in. */
+.page h1 {
+  color: #1f4fd6;
+  font-family: var(--font-display), Impact, sans-serif;
+  font-size: clamp(2.25rem, 4vw, 2.75rem);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: uppercase;
+}

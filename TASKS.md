@@ -9,7 +9,7 @@ Checkpoint: 2026-12-17. Phase 1 is built and runs locally. Nothing is deployed o
 - [x] OpenAI and Anthropic adapters (tested against recorded-style responses, not the live services)
 - [x] Strategist and content agents, content checks
 - [x] API, worker, local development stack
-- [x] Web app, light and dark, phone to desktop
+- [x] Web app, phone to desktop (light only; dark mode was removed)
 - [x] Browser test of the main journey, against the development and production builds
 - [x] CI definition, container files
 - [x] Password reset with a 6-digit email code

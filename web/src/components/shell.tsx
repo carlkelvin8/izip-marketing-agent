@@ -13,12 +13,13 @@ import {
   Pause,
   Play,
   Settings,
-  SunMoon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, use, useState } from "react";
 import { can, leaveTo, type Me, type Org, send, useAction, useApi } from "@/lib/api";
+import { blueprint, BrandMark } from "./brand";
+import s from "./shell.module.css";
 import { Button, Dialog, Loaded, Notice } from "./ui";
 
 const OrgContext = createContext<{ org: Org; refresh: () => void } | null>(null);
@@ -39,39 +40,6 @@ const NAV = [
   ["/activity", "Activity", History],
   ["/settings", "Settings", Settings],
 ] as const;
-
-export const Mark = () => (
-  <svg viewBox="0 0 24 24" aria-hidden className="size-6 shrink-0">
-    {[0, 1, 2].flatMap((y) =>
-      [0, 1, 2].map((x) => (
-        <rect
-          key={`${x}${y}`}
-          x={x * 8.5}
-          y={y * 8.5}
-          width="7"
-          height="7"
-          className={x + y === 2 ? "fill-lit" : "fill-lagoon"}
-        />
-      )),
-    )}
-  </svg>
-);
-
-export function ThemeButton() {
-  const change = () => {
-    const root = document.documentElement;
-    const dark =
-      root.dataset.theme === "dark" || (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-    root.dataset.theme = dark ? "light" : "dark";
-    document.cookie = `theme=${root.dataset.theme};path=/;max-age=31536000;samesite=lax`;
-  };
-  return (
-    <Button look="quiet" onClick={change} className="justify-start">
-      <SunMoon aria-hidden className="size-5" />
-      Light or dark
-    </Button>
-  );
-}
 
 function SignOut() {
   const { busy, run } = useAction();
@@ -208,7 +176,6 @@ export function Shell({ orgId, children }: { orgId: string; children: React.Reac
     <>
       <StopButton org={org} refresh={refresh} />
       <div className="grid">
-        <ThemeButton />
         <SignOut />
       </div>
     </>
@@ -222,10 +189,12 @@ export function Shell({ orgId, children }: { orgId: string; children: React.Reac
         Skip to content
       </a>
       <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-dvh content-between gap-6 overflow-y-auto border-r border-lattice p-4 lg:grid">
+        <aside
+          className={`${blueprint} ${s.side} sticky top-0 hidden h-dvh content-between gap-6 overflow-y-auto p-4 lg:grid`}
+        >
           <div className="grid content-start gap-6">
             <p className="flex items-center gap-2.5 px-3 text-lg font-bold">
-              <Mark /> Izip
+              <BrandMark /> Izip
             </p>
             <OrgPicker org={org} />
             <Navigation org={org} />
@@ -235,7 +204,10 @@ export function Shell({ orgId, children }: { orgId: string; children: React.Reac
 
         <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-lattice bg-pearl px-4 py-2 lg:hidden">
           <p className="flex min-w-0 items-center gap-2.5 font-bold">
-            <Mark /> <span className="truncate">{org.name}</span>
+            <span className="text-lagoon">
+              <BrandMark />
+            </span>{" "}
+            <span className="truncate">{org.name}</span>
           </p>
           <Button onClick={() => setMenu(true)} aria-haspopup="dialog">
             <Menu aria-hidden className="size-5" />
@@ -259,7 +231,7 @@ export function Shell({ orgId, children }: { orgId: string; children: React.Reac
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto grid w-full max-w-6xl content-start gap-6 p-4 outline-none sm:p-8"
+          className={`${s.page} mx-auto grid w-full max-w-6xl content-start gap-6 p-4 outline-none sm:p-8`}
         >
           <Alerts org={org} />
           {children}

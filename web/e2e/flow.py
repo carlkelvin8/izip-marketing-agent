@@ -148,9 +148,6 @@ with sync_playwright() as p:
     page.goto(home)
     expect(page.get_by_role("button", name=re.compile("Weekend ensaymada"))).to_be_visible()
     shot(page, "12-home")
-    page.get_by_role("button", name="Light or dark").click()
-    page.wait_for_timeout(300)
-    shot(page, "13-home-dark")
 
     # The same pages on a phone.
     page.set_viewport_size({"width": 375, "height": 812})
