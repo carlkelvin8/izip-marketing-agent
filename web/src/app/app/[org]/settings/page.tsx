@@ -1,16 +1,30 @@
 "use client";
 
+import { type LucideIcon, ShieldCheck, ShieldQuestion, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useOrg } from "@/components/shell";
-import { Button, Dialog, ErrorNote, Field, Loaded, Notice, Title } from "@/components/ui";
+import { Button, Dialog, ErrorNote, Field, IconTile, Loaded, Notice, type TINT, Title } from "@/components/ui";
 import { agentName, can, leaveTo, type Org, type Schedule, send, usd, type Usage, useAction, useApi } from "@/lib/api";
 import { showDateTime } from "@/lib/time";
 
-const MODES: [Org["autonomyMode"], string, string][] = [
-  ["manual", "Ask before every action", "The agent writes drafts. Everything else waits for you."],
-  ["semi", "Ask before anything risky", "It may note what it learned. Scheduling and strategy changes wait for you."],
-  ["autonomous", "Act within what you allow", "What you tick below happens without asking. The rest still waits."],
+const MODES: [Org["autonomyMode"], string, string, LucideIcon, keyof typeof TINT][] = [
+  ["manual", "Ask before every action", "The agent writes drafts. Everything else waits for you.", ShieldCheck, "blue"],
+  [
+    "semi",
+    "Ask before anything risky",
+    "It may note what it learned. Scheduling and strategy changes wait for you.",
+    ShieldQuestion,
+    "amber",
+  ],
+  [
+    "autonomous",
+    "Act within what you allow",
+    "What you tick below happens without asking. The rest still waits.",
+    Sparkles,
+    "green",
+  ],
 ];
+const SECTION = "card grid scroll-mt-24 content-start gap-4 p-5 sm:p-6";
 const ACTIONS: Record<string, string> = {
   schedule_content: "Put content on the calendar",
   activate_strategy: "Activate a new strategy",
@@ -30,23 +44,30 @@ function Autonomy() {
       refresh();
     });
   return (
-    <section className="grid gap-4">
-      <h2>Freedom to act</h2>
-      <fieldset disabled={!admin} className="grid gap-1" onChange={() => setSaved(false)}>
+    <section id="freedom" aria-labelledby="freedom-title" className={SECTION}>
+      <div className="grid gap-1">
+        <h2 id="freedom-title">Freedom to act</h2>
+        <p className="text-sm text-soft">Whatever you choose, posting itself is always done by your team.</p>
+      </div>
+      <fieldset disabled={!admin} className="grid gap-2.5" onChange={() => setSaved(false)}>
         <legend className="sr-only">How much the agent may do alone</legend>
-        {MODES.map(([id, label, text]) => (
-          <label key={id} className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3 bg-pane p-4 has-checked:bg-wash">
+        {MODES.map(([id, label, text, icon, tone]) => (
+          <label
+            key={id}
+            className="grid cursor-pointer grid-cols-[2.5rem_minmax(0,1fr)_1.25rem] items-center gap-x-4 rounded-sm border-[1.5px] border-lattice p-4 hover:border-edge has-checked:border-lagoon has-checked:bg-[#f3f6ff] has-checked:shadow-[0_0_0_3px_rgb(31_79_214/0.12)] has-focus-visible:outline-2 has-focus-visible:outline-lagoon"
+          >
+            <IconTile icon={icon} tone={tone} />
+            <span>
+              <span className="block font-bold">{label}</span>
+              <span className="text-sm text-soft">{text}</span>
+            </span>
             <input
               type="radio"
               name="mode"
-              className="mt-0.5 size-5 accent-lagoon"
+              className="size-5 accent-lagoon focus-visible:outline-none"
               checked={mode === id}
               onChange={() => setMode(id)}
             />
-            <span>
-              <span className="block font-semibold">{label}</span>
-              <span className="text-soft">{text}</span>
-            </span>
           </label>
         ))}
         {mode === "autonomous" ? (
@@ -70,13 +91,16 @@ function Autonomy() {
       </fieldset>
       <ErrorNote message={error} />
       {saved ? <Notice tone="good">Saved. This applies from the next action.</Notice> : null}
-      {admin ? (
-        <Button look="primary" busy={busy} className="justify-self-start" onClick={save}>
-          Save
-        </Button>
-      ) : (
-        <p className="text-soft">Only admins can change this.</p>
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#edf0f7] pt-4">
+        <p className="text-sm text-soft">Saved choice: {MODES.find(([id]) => id === org.autonomyMode)?.[1]}</p>
+        {admin ? (
+          <Button look="primary" busy={busy} onClick={save}>
+            Save
+          </Button>
+        ) : (
+          <p className="text-soft">Only admins can change this.</p>
+        )}
+      </div>
     </section>
   );
 }
@@ -100,6 +124,7 @@ function Spending() {
   const { org, refresh } = useOrg();
   const { busy, error, run } = useAction();
   const [saved, setSaved] = useState(false);
+  const [monthly, setMonthly] = useState(org.monthlyLimitMicros / 1e6);
   const usage = useApi<Usage & { last30Days: Row[] }>(`orgs/${org.id}/usage`);
   const admin = can(org.role, "admin");
   const save = (event: React.FormEvent<HTMLFormElement>) => {
@@ -114,30 +139,47 @@ function Spending() {
     });
   };
   return (
-    <section className="grid gap-4">
-      <h2>AI spending limits</h2>
-      <p className="max-w-prose text-soft">
+    <section id="spending" aria-labelledby="spending-title" className={SECTION}>
+      <h2 id="spending-title">AI spending limits</h2>
+      <p className="-mt-2 max-w-prose text-sm text-soft">
         In US dollars, because AI providers charge in dollars. The agent checks the highest possible cost before each
         step and stops instead of going over. The {org.usage.planName} plan allows up to {usd(org.usage.planCapMicros)}{" "}
         a month.
       </p>
       <form onSubmit={save} onChange={() => setSaved(false)} className="grid gap-4">
-        <fieldset disabled={!admin} className="grid gap-4 sm:grid-cols-3">
+        <fieldset disabled={!admin} className="grid items-start gap-4 sm:grid-cols-3">
           {LIMITS.map(([key, label, min, max]) => (
-            <Field key={key} label={label}>
+            <Field
+              key={key}
+              label={label}
+              hint={
+                key === "monthlyLimitMicros" && monthly * 1e6 > org.usage.planCapMicros
+                  ? `Above the ${org.usage.planName} plan's ${usd(org.usage.planCapMicros)}, so that lower limit applies.`
+                  : undefined
+              }
+            >
               {(p) => (
-                <input
-                  {...p}
-                  name={key}
-                  type="number"
-                  inputMode="decimal"
-                  min={min}
-                  max={max}
-                  step="0.01"
-                  required
-                  className="field"
-                  defaultValue={org[key] / 1e6}
-                />
+                <div className="flex items-stretch overflow-hidden rounded-sm border border-edge bg-pane focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-lagoon">
+                  <span
+                    aria-hidden
+                    className="grid place-items-center border-r border-lattice bg-pearl px-3 font-bold text-soft"
+                  >
+                    $
+                  </span>
+                  <input
+                    {...p}
+                    name={key}
+                    type="number"
+                    inputMode="decimal"
+                    min={min}
+                    max={max}
+                    step="0.01"
+                    required
+                    className="min-h-11 w-full min-w-0 bg-transparent px-3 outline-none"
+                    defaultValue={org[key] / 1e6}
+                    onChange={key === "monthlyLimitMicros" ? (e) => setMonthly(Number(e.target.value)) : undefined}
+                  />
+                </div>
               )}
             </Field>
           ))}
@@ -145,12 +187,12 @@ function Spending() {
         <ErrorNote message={error} />
         {saved ? <Notice tone="good">Limits saved.</Notice> : null}
         {admin ? (
-          <Button type="submit" look="primary" busy={busy} className="justify-self-start">
+          <Button type="submit" look="primary" busy={busy} className="justify-self-end">
             Save limits
           </Button>
         ) : null}
       </form>
-      <h3 className="mt-2">Last 30 days</h3>
+      <h3 className="mt-2 border-t border-[#edf0f7] pt-4">Last 30 days</h3>
       <Loaded
         data={usage.data}
         error={usage.error}
@@ -220,12 +262,12 @@ function Routines() {
       ),
     );
   return (
-    <section className="grid gap-4">
-      <h2>Routines</h2>
+    <section id="routines" aria-labelledby="routines-title" className={SECTION}>
+      <h2 id="routines-title">Routines</h2>
       <ErrorNote message={error} />
       <Loaded data={data} error={failed} retry={() => void mutate()}>
         {(list) => (
-          <ul className="divide-y divide-lattice border-y border-lattice">
+          <ul className="divide-y divide-[#edf0f7]">
             {list.data.map((s) => {
               const [name, text] = ROUTINES[s.kind];
               return (
@@ -316,8 +358,8 @@ function YourData() {
       URL.revokeObjectURL(url);
     });
   return (
-    <section className="grid gap-4">
-      <h2>Your data</h2>
+    <section id="data" aria-labelledby="data-title" className={SECTION}>
+      <h2 id="data-title">Your data</h2>
       <ErrorNote message={error} />
       <div className="flex flex-wrap gap-2">
         <Button busy={busy} onClick={download}>
@@ -335,14 +377,34 @@ function YourData() {
 }
 
 export default function SettingsPage() {
+  const { org } = useOrg();
+  const parts = [
+    ["freedom", "Freedom to act"],
+    ["spending", "AI spending limits"],
+    ["routines", "Routines"],
+    ...(can(org.role, "admin") ? [["data", "Your data"]] : []),
+  ];
   return (
     <>
-      <Title>Settings</Title>
-      <div className="grid max-w-3xl gap-12">
-        <Autonomy />
-        <Spending />
-        <Routines />
-        <YourData />
+      <Title text="How much the agent may do, what it may spend, and your data.">Settings</Title>
+      <div className="grid items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
+        <nav aria-label="Settings sections" className="flex flex-wrap gap-1 lg:sticky lg:top-8 lg:grid">
+          {parts.map(([id, label]) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              className="flex min-h-11 items-center rounded-sm px-3.5 font-semibold text-soft hover:bg-pane hover:text-lagoon"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="grid max-w-4xl gap-5">
+          <Autonomy />
+          <Spending />
+          <Routines />
+          <YourData />
+        </div>
       </div>
     </>
   );
