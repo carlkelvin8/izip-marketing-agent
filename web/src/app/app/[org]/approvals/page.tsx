@@ -31,9 +31,9 @@ function List({ all }: { all: boolean }) {
     >
       {(list) => (
         <>
-          <ul className="grid gap-8">
+          <ul className="grid gap-4">
             {list.data.map((a) => (
-              <li key={a.id} className="border-t border-lattice pt-5 first:border-t-0 first:pt-0">
+              <li key={a.id} className="card min-w-0 p-5 sm:p-6">
                 <ApprovalRequest item={a} onDone={() => void mutate()} />
               </li>
             ))}
@@ -53,6 +53,8 @@ export default function Approvals() {
     <>
       <Title text="Actions the agent prepared but may not take without you.">Approvals</Title>
       <Tabs
+        look="pills"
+        label="Show"
         current={current}
         items={[
           { id: "pending", label: "Needs a decision", href: base },
