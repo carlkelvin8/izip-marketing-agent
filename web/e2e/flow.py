@@ -131,6 +131,14 @@ with sync_playwright() as p:
     expect(page.get_by_text("Active", exact=True)).to_be_visible(timeout=30_000)
     shot(page, "08-strategy")
 
+    # Work can be filtered by what became of it; the filter is kept in the address.
+    page.goto(f"{home}/work")
+    page.get_by_role("link", name="Done", exact=True).click()
+    expect(page).to_have_url(re.compile("state=done"))
+    expect(page.get_by_role("link", name=re.compile("Draft two posts"))).to_be_visible()
+    page.get_by_role("link", name="Failed or stopped").click()
+    expect(page.get_by_text("No work failed or was stopped.")).to_be_visible()
+
     page.goto(f"{home}/memory")
     page.get_by_label("What to remember").fill("We are closed on Mondays")
     page.get_by_role("button", name="Remember").click()
