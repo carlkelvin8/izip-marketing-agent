@@ -28,32 +28,40 @@ export function Lattice({
     byDay.set(key, [...(byDay.get(key) ?? []), item]);
   }
   return (
-    <ol className="grid gap-1 bg-lattice p-1 sm:grid-cols-7">
+    <ol className="grid gap-2 sm:grid-cols-7">
       {days.map((day) => {
         const list = byDay.get(day) ?? [];
         const outside = month !== undefined && !day.startsWith(month);
+        const isToday = day === today;
+        const look = isToday
+          ? "bg-lagoon text-on-lagoon"
+          : list.length
+            ? "border border-lattice bg-pane"
+            : "border border-dashed border-lattice bg-pearl";
         return (
           <li
             key={day}
-            className={`min-w-0 gap-3 p-2 sm:block sm:min-h-32 ${list.length ? "flex bg-lit text-on-lit" : `bg-pane ${month ? "hidden" : "flex"}`} ${outside ? "opacity-60" : ""}`}
+            className={`min-w-0 gap-3 rounded-sm p-2.5 sm:grid sm:min-h-32 sm:content-start sm:gap-2 ${look} ${list.length || isToday || !month ? "flex" : "hidden"} ${outside ? "opacity-60" : ""}`}
           >
-            <p className={`w-24 shrink-0 text-sm sm:w-auto ${day === today ? "font-bold" : ""}`}>
-              <span className={month ? "sm:sr-only" : ""}>{name(day, { weekday: "short" })} </span>
-              <span className={day === today ? "rounded-xs bg-ink px-1.5 text-pearl" : ""}>
-                {name(day, { day: "numeric" })}
+            <p className="flex w-24 shrink-0 items-baseline justify-between gap-1 sm:w-auto">
+              <span
+                className={`text-xs font-bold uppercase ${isToday ? "text-[#dbe5ff]" : "text-soft"} ${month ? "sm:sr-only" : ""}`}
+              >
+                {name(day, { weekday: "short" })}{" "}
               </span>
-              <span className={month ? "sm:sr-only" : ""}> {name(day, { month: "short" })}</span>
-              {day === today ? <span className="sr-only"> (today)</span> : null}
+              <span className="text-xl leading-none font-extrabold">{name(day, { day: "numeric" })}</span>
+              <span className="sr-only"> {name(day, { month: "short" })}</span>
+              {isToday ? <span className="sr-only"> (today)</span> : null}
             </p>
-            <ul className="grid min-w-0 flex-1 gap-1 sm:mt-1">
+            <ul className="grid min-w-0 flex-1 gap-1.5">
               {list.map((item) => (
                 <li key={item.id}>
                   <button
                     type="button"
                     onClick={() => onOpen(item)}
-                    className="block min-h-11 w-full rounded-xs px-1 py-1 text-left text-sm leading-tight hover:bg-on-lit hover:text-lit sm:min-h-0"
+                    className="block min-h-11 w-full rounded-xs border-l-3 border-lagoon bg-pane px-2 py-1.5 text-left text-xs leading-snug text-ink shadow-sm hover:bg-wash sm:min-h-0"
                   >
-                    <span className="block font-semibold">
+                    <span className="block font-bold">
                       {item.scheduledFor ? showTime(item.scheduledFor, timeZone) : null} {channelName(item.channel)}
                       {item.status === "posted" ? ", posted" : ""}
                     </span>

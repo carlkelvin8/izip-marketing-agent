@@ -77,7 +77,7 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading", name="Command center")).to_be_visible()
     org = page.url.rstrip("/").split("/")[-1]
     home = f"{BASE}/app/{org}"
-    expect(page.get_by_text("Simulated AI.")).to_be_visible()
+    expect(page.get_by_text("Simulated AI", exact=True)).to_be_visible()
 
     # Ask for content, follow the work, approve one request and reject the other.
     page.get_by_label("What should your marketing team do?").fill("Draft two posts for next week and schedule them")

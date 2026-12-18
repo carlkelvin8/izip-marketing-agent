@@ -7,6 +7,7 @@ import {
   CircleAlert,
   CircleCheck,
   Clock,
+  Inbox,
   Info,
   Loader,
   type LucideIcon,
@@ -19,7 +20,8 @@ import Link from "next/link";
 import { useEffect, useId, useRef } from "react";
 
 const BUTTON = {
-  primary: "bg-lagoon text-on-lagoon hover:opacity-90",
+  primary:
+    "bg-lagoon bg-linear-to-b from-[#2d5ce6] to-lagoon text-on-lagoon shadow-[0_6px_16px_rgb(31_79_214/0.25)] hover:brightness-110",
   plain: "border border-edge bg-pane text-ink hover:bg-wash",
   danger: "border border-bad bg-pane text-bad hover:bg-wash",
   quiet: "text-lagoon hover:bg-wash",
@@ -150,39 +152,70 @@ export function Loaded<T>({
   );
 }
 
-export function Empty({ title, children }: { title: string; children: React.ReactNode }) {
+export function Empty({
+  title,
+  children,
+  icon: Icon = Inbox,
+  action,
+}: {
+  title: string;
+  children: React.ReactNode;
+  icon?: LucideIcon;
+  action?: React.ReactNode;
+}) {
   return (
-    <div className="grid justify-items-start gap-2 border border-dashed border-edge p-6">
+    <div className="card grid justify-items-center gap-2 px-6 py-10 text-center">
+      <span className="mb-1 grid size-14 place-items-center rounded-sm bg-wash text-lagoon">
+        <Icon aria-hidden className="size-6" />
+      </span>
       <h3>{title}</h3>
-      <div className="max-w-prose text-soft">{children}</div>
+      <div className="max-w-md text-soft">{children}</div>
+      {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );
 }
 
+/** A small rounded square with an icon, in one of the app's soft tints. */
+export function IconTile({ icon: Icon, tone = "blue" }: { icon: LucideIcon; tone?: keyof typeof TINT }) {
+  return (
+    <span className={`grid size-10 shrink-0 place-items-center rounded-sm ${TINT[tone]}`}>
+      <Icon aria-hidden className="size-5" />
+    </span>
+  );
+}
+export const TINT = {
+  blue: "bg-wash text-lagoon",
+  amber: "bg-[#fff2cc] text-[#7a5800]",
+  green: "bg-[#dff3e8] text-good",
+  violet: "bg-[#efe7ff] text-[#5b3cc4]",
+  red: "bg-[#fde4e1] text-bad",
+  grey: "bg-[#eceef4] text-soft",
+};
+
 const STATUS: Record<string, [label: string, icon: LucideIcon, look: string]> = {
-  queued: ["Waiting to start", Clock, "text-soft"],
-  running: ["Working", Loader, "text-lagoon"],
-  succeeded: ["Done", CircleCheck, "text-good"],
-  failed: ["Failed", CircleAlert, "text-bad"],
-  cancelled: ["Stopped", Ban, "text-soft"],
-  pending: ["Needs a decision", TriangleAlert, "bg-lit text-on-lit px-2"],
-  approved: ["Approved, starting", Check, "text-lagoon"],
-  executed: ["Approved and done", CircleCheck, "text-good"],
-  rejected: ["Rejected", X, "text-soft"],
-  superseded: ["No longer valid", Ban, "text-soft"],
-  draft: ["Draft", Pencil, "text-soft"],
-  scheduled: ["Scheduled", Clock, "bg-lit text-on-lit px-2"],
-  posted: ["Posted", Send, "text-good"],
-  archived: ["Archived", Archive, "text-soft"],
-  proposed: ["Proposed", Pencil, "text-soft"],
-  active: ["Active", CircleCheck, "text-good"],
+  queued: ["Waiting to start", Clock, TINT.grey],
+  running: ["Working", Loader, TINT.blue],
+  succeeded: ["Done", CircleCheck, TINT.green],
+  failed: ["Failed", CircleAlert, TINT.red],
+  cancelled: ["Stopped", Ban, TINT.grey],
+  pending: ["Needs a decision", TriangleAlert, "bg-lit text-on-lit"],
+  approved: ["Approved, starting", Check, TINT.blue],
+  executed: ["Approved and done", CircleCheck, TINT.green],
+  rejected: ["Rejected", X, TINT.grey],
+  superseded: ["No longer valid", Ban, TINT.grey],
+  draft: ["Draft", Pencil, TINT.grey],
+  scheduled: ["Scheduled", Clock, "bg-lit text-on-lit"],
+  posted: ["Posted", Send, TINT.green],
+  archived: ["Archived", Archive, TINT.grey],
+  proposed: ["Proposed", Pencil, TINT.grey],
+  active: ["Active", CircleCheck, TINT.green],
 };
 
 export function Status({ value, label }: { value: string; label?: string }) {
   const [text, Icon, look] = STATUS[value] ?? [value, Info, "text-soft"];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-xs py-0.5 text-sm font-semibold whitespace-nowrap ${look}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap ${look}`}
     >
       <Icon aria-hidden className={`size-4 shrink-0 ${value === "running" ? "animate-spin" : ""}`} />
       {label ?? text}
@@ -265,9 +298,35 @@ export function Pager({
 }
 
 /** Links that switch between views of one page and keep the choice in the address. */
-export function Tabs({ current, items }: { current: string; items: { id: string; label: string; href: string }[] }) {
+export function Tabs({
+  current,
+  items,
+  look = "line",
+  label = "Views",
+}: {
+  current: string;
+  items: { id: string; label: string; href: string }[];
+  /** "pills" is a compact switch for filtering one list. */
+  look?: "line" | "pills";
+  label?: string;
+}) {
+  if (look === "pills")
+    return (
+      <nav aria-label={label} className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-sm bg-[#e4e8f3] p-1">
+        {items.map((t) => (
+          <Link
+            key={t.id}
+            href={t.href}
+            aria-current={t.id === current ? "page" : undefined}
+            className="flex min-h-10 items-center rounded-[0.6rem] px-4 text-sm font-bold whitespace-nowrap text-soft hover:text-ink aria-[current=page]:bg-pane aria-[current=page]:text-lagoon aria-[current=page]:shadow-sm"
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+    );
   return (
-    <nav aria-label="Views" className="flex gap-1 overflow-x-auto border-b border-lattice">
+    <nav aria-label={label} className="flex gap-1 overflow-x-auto border-b border-lattice">
       {items.map((t) => (
         <Link
           key={t.id}

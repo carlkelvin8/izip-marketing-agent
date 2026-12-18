@@ -155,10 +155,16 @@ function Alerts({ org }: { org: Org }) {
   return (
     <>
       {org.aiMode === "simulated" ? (
-        <Notice tone="warn">
-          Simulated AI. The steps run for real, but every text is canned and marked as simulated. Connect an AI provider
-          for real work.
-        </Notice>
+        <p
+          role="status"
+          className="flex w-fit flex-wrap items-center gap-x-2.5 gap-y-1 rounded-2xl border border-[#f0d48a] bg-[#fff6dc] px-3.5 py-1.5 text-sm font-semibold text-[#5a4410] sm:rounded-full"
+        >
+          <span className="rounded-full bg-lit px-2 py-0.5 text-xs font-extrabold text-on-lit uppercase">
+            Simulated AI
+          </span>
+          The steps run for real, but every text is canned and marked as simulated. Connect an AI provider for real
+          work.
+        </p>
       ) : null}
       {org.aiMode === "not_configured" ? (
         <Notice tone="warn">No AI provider is connected, so the agent cannot start new work.</Notice>
@@ -249,7 +255,7 @@ export function Shell({ orgId, children }: { orgId: string; children: React.Reac
         <main
           id="main"
           tabIndex={-1}
-          className={`${s.page} mx-auto grid w-full max-w-6xl content-start gap-6 p-4 outline-none sm:p-8`}
+          className={`${s.page} grid w-full max-w-6xl content-start gap-6 p-4 outline-none sm:p-8 xl:px-10`}
         >
           <Alerts org={org} />
           {children}

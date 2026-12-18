@@ -3,7 +3,7 @@
 /* IzipCore: brand blue on a cool white. Warnings stay amber. The app has one, light, theme. */
 :root {
   color-scheme: light;
-  --pearl: #f6f7fb;
+  --pearl: #eff2f9;
   --pane: #ffffff;
   --lattice: #d6dbea;
   --edge: #6f7894;
@@ -117,6 +117,14 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* The surface every section of the app sits on. */
+@utility card {
+  background: var(--pane);
+  border: 1px solid #dfe4f1;
+  border-radius: 1.125rem;
+  box-shadow: 0 1px 2px rgb(11 16 41 / 0.04);
 }
 
 @utility toast-in {
