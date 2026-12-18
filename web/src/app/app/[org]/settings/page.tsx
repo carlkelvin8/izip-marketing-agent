@@ -399,7 +399,7 @@ export default function SettingsPage() {
             </a>
           ))}
         </nav>
-        <div className="grid max-w-4xl gap-5">
+        <div className="grid gap-5">
           <Autonomy />
           <Spending />
           <Routines />

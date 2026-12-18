@@ -255,7 +255,7 @@ export function Shell({ orgId, children }: { orgId: string; children: React.Reac
         <main
           id="main"
           tabIndex={-1}
-          className={`${s.page} grid w-full max-w-6xl content-start gap-6 p-4 outline-none sm:p-8 xl:px-10`}
+          className={`${s.page} grid w-full content-start gap-6 p-4 outline-none sm:p-8 xl:px-10`}
         >
           <Alerts org={org} />
           {children}
