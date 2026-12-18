@@ -21,7 +21,7 @@ import { useEffect, useId, useRef } from "react";
 
 const BUTTON = {
   primary:
-    "bg-lagoon bg-linear-to-b from-[#2d5ce6] to-lagoon text-on-lagoon shadow-[0_6px_16px_rgb(31_79_214/0.25)] hover:brightness-110",
+    "bg-lagoon bg-linear-to-b from-[#2d5ce6] to-lagoon text-on-lagoon shadow-[0_6px_16px_rgb(31_79_214/0.25)] hover:brightness-110 [&:disabled:not([aria-busy])]:bg-[#dde3f3] [&:disabled:not([aria-busy])]:bg-none [&:disabled:not([aria-busy])]:text-[#5b6685] [&:disabled:not([aria-busy])]:opacity-100 [&:disabled:not([aria-busy])]:shadow-none [&:disabled:not([aria-busy])]:hover:brightness-100",
   plain: "border border-edge bg-pane text-ink hover:bg-wash",
   danger: "border border-bad bg-pane text-bad hover:bg-wash",
   quiet: "text-lagoon hover:bg-wash",
