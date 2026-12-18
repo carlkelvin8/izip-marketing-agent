@@ -1,11 +1,11 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { FileText, Trash2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { type Profile, ProfileForm } from "@/components/profile-form";
 import { useOrg } from "@/components/shell";
-import { Button, Dialog, Empty, ErrorNote, Field, Loaded, Pager, Tabs, Title } from "@/components/ui";
+import { Button, Dialog, Empty, ErrorNote, Field, IconTile, Loaded, Pager, Tabs, TINT, Title } from "@/components/ui";
 import { can, type DocumentRow, type Memory, type Page, send, useAction, useApi } from "@/lib/api";
 import { showDateTime } from "@/lib/time";
 
@@ -15,6 +15,13 @@ const KINDS: Record<Memory["kind"], string> = {
   preference: "Preference",
   learning: "Learned",
 };
+const KIND_TONE: Record<Memory["kind"], keyof typeof TINT> = {
+  instruction: "blue",
+  fact: "green",
+  preference: "violet",
+  learning: "amber",
+};
+const ADD_FORM = "card grid gap-4 border-[#c9d6fb] p-5 shadow-[0_8px_24px_-12px_rgb(31_79_214/0.25)] sm:p-6";
 
 function MemoryRow({ item, onChange }: { item: Memory; onChange: () => void }) {
   const { org } = useOrg();
@@ -30,8 +37,10 @@ function MemoryRow({ item, onChange }: { item: Memory; onChange: () => void }) {
     onChange();
   };
   return (
-    <li className="grid gap-2 py-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:gap-6">
-      <span className="text-soft">{KINDS[item.kind]}</span>
+    <li className="grid gap-2 px-5 py-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:gap-5">
+      <span className={`h-fit w-fit rounded-full px-2.5 py-0.5 text-sm font-bold ${TINT[KIND_TONE[item.kind]]}`}>
+        {KINDS[item.kind]}
+      </span>
       <div className="grid gap-2">
         {draft === null ? (
           <p className="break-words whitespace-pre-wrap">{item.content}</p>
@@ -90,7 +99,7 @@ function Memories() {
   return (
     <>
       {can(org.role, "editor") ? (
-        <form onSubmit={add} className="grid gap-4 bg-wash p-5 sm:grid-cols-[14rem_minmax(0,1fr)_auto] sm:items-end">
+        <form onSubmit={add} className={`${ADD_FORM} sm:grid-cols-[14rem_minmax(0,1fr)_auto] sm:items-end`}>
           <Field label="Kind">
             {(p) => (
               <select {...p} name="kind" className="field">
@@ -136,7 +145,7 @@ function Memories() {
       >
         {(list) => (
           <>
-            <ul className="divide-y divide-lattice border-y border-lattice">
+            <ul className="card divide-y divide-[#edf0f7]">
               {list.data.map((m) => (
                 <MemoryRow key={m.id} item={m} onChange={() => void mutate()} />
               ))}
@@ -172,7 +181,8 @@ function AddDocument({ onAdded }: { onAdded: () => void }) {
     onAdded();
   };
   return (
-    <form onSubmit={add} className="grid max-w-3xl gap-4 bg-wash p-5">
+    <form onSubmit={add} className={`${ADD_FORM} max-w-3xl`}>
+      <h2>Add a document</h2>
       <Field label="Text file (optional)" hint="Plain text, Markdown or CSV. Or paste the text below.">
         {(p) => (
           <input
@@ -273,10 +283,11 @@ function Documents() {
       >
         {(list) => (
           <>
-            <ul className="divide-y divide-lattice border-y border-lattice">
+            <ul className="card divide-y divide-[#edf0f7]">
               {list.data.map((d) => (
-                <li key={d.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 py-3">
-                  <div className="min-w-0 flex-1 basis-80">
+                <li key={d.id} className="flex flex-wrap items-start gap-x-4 gap-y-2 px-5 py-4">
+                  <IconTile icon={FileText} tone="violet" />
+                  <div className="min-w-0 flex-1 basis-72">
                     <h3 className="break-words">{d.title}</h3>
                     <p className="line-clamp-2 break-words text-soft">{d.excerpt}</p>
                     <p className="text-sm text-soft">{d.characters.toLocaleString()} characters</p>
@@ -304,12 +315,14 @@ function BusinessProfile() {
   return (
     <Loaded data={data} error={error} retry={() => void mutate()} rows={6}>
       {(profile) => (
-        <ProfileForm
-          orgId={org.id}
-          profile={profile}
-          readOnly={!can(org.role, "manager")}
-          onSaved={() => void mutate()}
-        />
+        <div className="card max-w-4xl p-5 sm:p-6">
+          <ProfileForm
+            orgId={org.id}
+            profile={profile}
+            readOnly={!can(org.role, "manager")}
+            onSaved={() => void mutate()}
+          />
+        </div>
       )}
     </Loaded>
   );
@@ -324,6 +337,8 @@ export default function MemoryPage() {
     <>
       <Title text="What the agent knows about your business when it writes.">Business memory</Title>
       <Tabs
+        look="pills"
+        label="Show"
         current={current}
         items={[
           { id: "notes", label: "Rules and facts", href: base },
