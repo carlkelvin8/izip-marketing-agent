@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy } from "lucide-react";
+import { CalendarClock, Copy, Send, SquarePen } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { can, channelName, CHANNELS, type Content, postText, send, useAction } from "@/lib/api";
@@ -96,7 +96,7 @@ export function ContentEditor({ item, onClose, onSaved }: { item: Content; onClo
     });
 
   return (
-    <Dialog title={`${channelName(item.channel)} content`} size="large" onClose={onClose}>
+    <Dialog title={`${channelName(item.channel)} content`} size="large" icon={SquarePen} onClose={onClose}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <Status value={item.status} />
         {item.status === "scheduled" && item.scheduledFor ? (
@@ -161,7 +161,7 @@ export function ContentEditor({ item, onClose, onSaved }: { item: Content; onClo
             )}
           </Field>
         </div>
-        <div className="grid gap-2 lg:sticky lg:top-16">
+        <div className="grid gap-3 rounded-sm border border-[#e4e8f3] bg-pearl p-4 lg:sticky lg:top-20">
           <div className="flex items-center justify-between gap-3">
             <h3>Preview</h3>
             <LimitRing length={length} limit={limit} />
@@ -215,8 +215,12 @@ export function ContentEditor({ item, onClose, onSaved }: { item: Content; onClo
       ) : null}
 
       {open && manager ? (
-        <div className="grid gap-5 border-t border-lattice pt-5 sm:grid-cols-2">
-          <div className="grid content-start gap-3">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid content-start gap-3 rounded-sm border border-[#e4e8f3] bg-pearl p-4">
+            <h3 className="flex items-center gap-2">
+              <CalendarClock aria-hidden className="size-5 text-lagoon" />
+              Plan it
+            </h3>
             <Field label="Planned time" hint={`Time in ${org.timezone.replace("_", " ")}`}>
               {(p) => (
                 <input
@@ -232,7 +236,11 @@ export function ContentEditor({ item, onClose, onSaved }: { item: Content; onClo
               {item.status === "scheduled" ? "Change the time" : "Schedule"}
             </Button>
           </div>
-          <div className="grid content-start gap-3">
+          <div className="grid content-start gap-3 rounded-sm border border-[#e4e8f3] bg-pearl p-4">
+            <h3 className="flex items-center gap-2">
+              <Send aria-hidden className="size-5 text-lagoon" />
+              After you post it
+            </h3>
             <Field
               label="Link to the post (optional)"
               hint="Izip does not post for you yet. Post it yourself, then record it here."

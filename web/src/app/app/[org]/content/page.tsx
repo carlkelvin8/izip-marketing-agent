@@ -34,15 +34,17 @@ function List({ status, onOpen }: { status: string; onOpen: Opener }) {
     >
       {(list) => (
         <>
-          <ul className="divide-y divide-lattice border-y border-lattice">
+          <ul className="card divide-y divide-[#edf0f7] overflow-hidden">
             {list.data.map((item) => (
               <li key={item.id}>
                 <button
                   type="button"
                   onClick={() => onOpen(item, () => void mutate())}
-                  className="grid w-full gap-x-6 gap-y-1 px-1 py-3 text-left hover:bg-wash sm:grid-cols-[6rem_minmax(0,1fr)_auto]"
+                  className="grid w-full gap-x-5 gap-y-2 px-5 py-4 text-left hover:bg-pearl sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-start"
                 >
-                  <span className="text-soft">{channelName(item.channel)}</span>
+                  <span className="w-fit rounded-full bg-[#eaf0ff] px-2.5 py-0.5 text-sm font-bold text-lagoon">
+                    {channelName(item.channel)}
+                  </span>
                   <span className="min-w-0">
                     <span className="block font-semibold break-words">{item.title}</span>
                     <span className="line-clamp-2 break-words text-soft">{item.body}</span>
@@ -77,21 +79,28 @@ function Calendar({ onOpen }: { onOpen: Opener }) {
   const move = (by: number) => setMonth(new Date(Date.UTC(year, number - 1 + by, 1)).toISOString().slice(0, 7));
   const planned = data?.data.filter((c) => c.status !== "archived").length;
   return (
-    <section className="grid gap-3">
-      <div className="flex items-center gap-2">
-        <Button onClick={() => move(-1)} aria-label="Previous month">
-          <ChevronLeft aria-hidden className="size-5" />
-        </Button>
-        <Button onClick={() => move(1)} aria-label="Next month">
-          <ChevronRight aria-hidden className="size-5" />
-        </Button>
-        <h2 aria-live="polite" className="ml-2">
+    <section className="card grid gap-3 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 aria-live="polite">
           {new Intl.DateTimeFormat("en-PH", { month: "long", year: "numeric", timeZone: "UTC" }).format(
             new Date(`${month}-01`),
           )}
         </h2>
+        <div className="flex items-center gap-2">
+          {planned ? (
+            <span className="mr-1 rounded-full bg-[#eaf0ff] px-3 py-1 text-sm font-bold text-lagoon">
+              {planned} planned
+            </span>
+          ) : null}
+          <Button onClick={() => move(-1)} aria-label="Previous month">
+            <ChevronLeft aria-hidden className="size-5" />
+          </Button>
+          <Button onClick={() => move(1)} aria-label="Next month">
+            <ChevronRight aria-hidden className="size-5" />
+          </Button>
+        </div>
       </div>
-      <div aria-hidden className="hidden grid-cols-7 gap-1 px-1 text-sm text-soft sm:grid">
+      <div aria-hidden className="hidden grid-cols-7 gap-1 px-1 text-xs font-bold text-soft uppercase sm:grid">
         {WEEKDAYS.map((d) => (
           <span key={d} className="px-2">
             {d}
@@ -135,6 +144,8 @@ export default function ContentPage() {
     <>
       <Title text="Drafts, planned posts and what went out.">Content</Title>
       <Tabs
+        look="pills"
+        label="Show"
         current={current}
         items={[
           { id: "calendar", label: "Calendar", href: `${base}?view=calendar` },
