@@ -14,10 +14,15 @@ export function env(name: "API_URL" | "AUTH_URL"): string {
 }
 
 /** Supabase Auth, or the local development server that speaks the same protocol. */
-export function callAuth(path: string, body: unknown, token?: string): Promise<Response> {
+export function callAuth(
+  path: string,
+  body: unknown,
+  token?: string,
+  method: "POST" | "PUT" = "POST",
+): Promise<Response> {
   const key = process.env.AUTH_API_KEY;
   return fetch(`${env("AUTH_URL")}${path}`, {
-    method: "POST",
+    method,
     headers: {
       "Content-Type": "application/json",
       ...(key ? { apikey: key } : {}),
