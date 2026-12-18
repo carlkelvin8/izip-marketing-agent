@@ -199,8 +199,8 @@ export function Dialog({
 }: {
   title: string;
   onClose: () => void;
-  /** "small" suits a short question such as a confirmation. */
-  size?: "wide" | "small";
+  /** "small" suits a short question such as a confirmation; "large" an editor with a preview beside it. */
+  size?: "wide" | "small" | "large";
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -218,7 +218,7 @@ export function Dialog({
         e.preventDefault();
         onClose();
       }}
-      className={`m-auto max-h-[92dvh] ${size === "small" ? "w-[min(28rem,calc(100vw-1.5rem))]" : "w-[min(44rem,calc(100vw-1.5rem))]"} overflow-y-auto rounded-sm border border-edge bg-pearl p-0 text-ink`}
+      className={`m-auto max-h-[92dvh] ${{ small: "w-[min(28rem,calc(100vw-1.5rem))]", wide: "w-[min(44rem,calc(100vw-1.5rem))]", large: "w-[min(68rem,calc(100vw-1.5rem))]" }[size]} overflow-y-auto rounded-sm border border-edge bg-pearl p-0 text-ink`}
     >
       <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-lattice bg-pearl py-2 pr-2 pl-5">
         <h2 id={id}>{title}</h2>

@@ -1,7 +1,9 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { ApprovalRequest, plannedTime } from "@/components/approval-request";
 import { Ask } from "@/components/ask";
 import { ContentEditor } from "@/components/content-editor";
 import { Lattice } from "@/components/lattice";
@@ -10,6 +12,43 @@ import { useOrg } from "@/components/shell";
 import { ButtonLink, Empty, Loaded, Notice } from "@/components/ui";
 import { type Approval, can, type Content, type Me, type Page, type Run, usd, useApi } from "@/lib/api";
 import { addDays, dayKey, showDateTime, toInstant } from "@/lib/time";
+
+/** A request for a decision that opens in place, so it can be decided without leaving the page. */
+function Waiting({ item, onDone }: { item: Approval; onDone: () => void }) {
+  const { org } = useOrg();
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const time = plannedTime(item);
+  return (
+    <li
+      className={`rounded-sm border border-l-4 border-[#f0d48a] border-l-[#e0a512] ${open ? "bg-pane shadow-lg" : "bg-[#fff8e6]"}`}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => setOpen(!open)}
+        className="flex min-h-11 w-full items-center justify-between gap-4 px-4 py-3 text-left"
+      >
+        <span className="grid min-w-0 gap-0.5">
+          <span className="font-semibold break-words">{item.title}</span>
+          <span className="text-sm text-soft">
+            {time ? `Planned for ${showDateTime(time, "UTC")}, ` : ""}asked {showDateTime(item.createdAt, org.timezone)}
+          </span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-lagoon">
+          {open ? "Close" : "Review"}
+          <ChevronDown aria-hidden className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />
+        </span>
+      </button>
+      {open ? (
+        <div id={id} className="border-t border-lattice px-4 pt-4 pb-5">
+          <ApprovalRequest item={item} bare onDone={onDone} />
+        </div>
+      ) : null}
+    </li>
+  );
+}
 
 const MODES = {
   manual: "Asks before every action",
@@ -89,17 +128,9 @@ export default function CommandCenter() {
               empty={approvals.data?.data.length === 0 ? <p className="text-soft">Nothing is waiting.</p> : false}
             >
               {(page) => (
-                <ul className="grid gap-1">
+                <ul className="grid gap-2">
                   {page.data.map((a) => (
-                    <li key={a.id}>
-                      <Link
-                        href={`${base}/approvals`}
-                        className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 bg-lit px-4 py-2 text-on-lit hover:underline"
-                      >
-                        <span className="font-semibold">{a.title}</span>
-                        <span className="text-sm">{showDateTime(a.createdAt, org.timezone)}</span>
-                      </Link>
-                    </li>
+                    <Waiting key={a.id} item={a} onDone={() => void approvals.mutate()} />
                   ))}
                 </ul>
               )}

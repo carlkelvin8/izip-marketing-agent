@@ -5,8 +5,39 @@ import Link from "next/link";
 import { useState } from "react";
 import { can, channelName, CHANNELS, type Content, postText, send, useAction } from "@/lib/api";
 import { showDateTime, toInstant, toLocalInput } from "@/lib/time";
+import { showToast } from "@/lib/toasts";
+import { PostPreview } from "./post-preview";
 import { useOrg } from "./shell";
 import { Button, Dialog, ErrorNote, Field, Status } from "./ui";
+
+/** A ring that fills toward the channel's limit. The hint under the text says the same in words. */
+function LimitRing({ length, limit }: { length: number; limit: number }) {
+  const share = Math.min(length / limit, 1) * 100;
+  const over = length > limit;
+  return (
+    <svg viewBox="0 0 36 36" aria-hidden className="size-8 shrink-0">
+      <circle cx="18" cy="18" r="15" fill="none" strokeWidth="4" className="stroke-wash" />
+      <circle
+        cx="18"
+        cy="18"
+        r="15"
+        fill="none"
+        strokeWidth="4"
+        strokeLinecap="round"
+        pathLength={100}
+        strokeDasharray={`${share} 100`}
+        transform="rotate(-90 18 18)"
+        className={`transition-[stroke-dasharray] duration-300 ${over ? "stroke-bad" : share > 90 ? "stroke-[#c7920e]" : "stroke-lagoon"}`}
+      />
+    </svg>
+  );
+}
+
+const DONE: Record<string, string> = {
+  archived: "Archived.",
+  draft: "Moved back to drafts.",
+  posted: "Marked as posted.",
+};
 
 export const splitTags = (text: string) => text.split(/[\s,#]+/).filter(Boolean);
 
@@ -34,9 +65,10 @@ export function ContentEditor({ item, onClose, onSaved }: { item: Content; onClo
     brief !== (item.visualBrief ?? "");
   const edits = changed ? { title, body, hashtags: splitTags(tags), visualBrief: brief || null } : {};
 
-  const save = async (change: object) => {
+  const save = async (change: { status?: string; postedUrl?: string }) => {
     const done = await run(() => send("PATCH", `v1/orgs/${org.id}/content/${item.id}`, { ...edits, ...change }));
     if (done) {
+      showToast((change.status && DONE[change.status]) || "Changes saved.");
       onSaved();
       refresh();
       onClose();
@@ -46,6 +78,10 @@ export function ContentEditor({ item, onClose, onSaved }: { item: Content; onClo
     run(async () => {
       const scheduledFor = toInstant(when, org.timezone);
       await send("PATCH", `v1/orgs/${org.id}/content/${item.id}`, { ...edits, status: "scheduled", scheduledFor });
+      showToast(`Scheduled for ${showDateTime(scheduledFor, org.timezone)}.`, {
+        href: `/app/${org.id}/content?view=calendar`,
+        linkText: "See the calendar",
+      });
       onSaved();
       refresh();
       onClose();
@@ -56,10 +92,11 @@ export function ContentEditor({ item, onClose, onSaved }: { item: Content; onClo
         throw new Error("The browser blocked copying. Select the text and copy it by hand.");
       });
       setCopied(true);
+      showToast("Post text copied.");
     });
 
   return (
-    <Dialog title={`${channelName(item.channel)} content`} onClose={onClose}>
+    <Dialog title={`${channelName(item.channel)} content`} size="large" onClose={onClose}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <Status value={item.status} />
         {item.status === "scheduled" && item.scheduledFor ? (
@@ -71,51 +108,74 @@ export function ContentEditor({ item, onClose, onSaved }: { item: Content; onClo
           </Link>
         ) : null}
       </div>
-      <Field label="Name" hint="Only your team sees this.">
-        {(p) => (
-          <input
-            {...p}
-            className="field"
-            maxLength={200}
-            disabled={!editable}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <div className="grid gap-5">
+          <Field label="Name" hint="Only your team sees this.">
+            {(p) => (
+              <input
+                {...p}
+                className="field"
+                maxLength={200}
+                disabled={!editable}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field
+            label="Text"
+            hint={`${length.toLocaleString()} of ${limit.toLocaleString()} characters, hashtags included`}
+          >
+            {(p) => (
+              <textarea
+                {...p}
+                className="field min-h-48"
+                aria-invalid={length > limit}
+                disabled={!editable}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field label="Hashtags" hint="Separate them with spaces.">
+            {(p) => (
+              <input
+                {...p}
+                className="field"
+                disabled={!editable}
+                value={tags}
+                onChange={(e) => setTags(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field label="Picture or video brief">
+            {(p) => (
+              <textarea
+                {...p}
+                className="field"
+                maxLength={4000}
+                disabled={!editable}
+                value={brief}
+                onChange={(e) => setBrief(e.target.value)}
+              />
+            )}
+          </Field>
+        </div>
+        <div className="grid gap-2 lg:sticky lg:top-16">
+          <div className="flex items-center justify-between gap-3">
+            <h3>Preview</h3>
+            <LimitRing length={length} limit={limit} />
+          </div>
+          <PostPreview
+            orgName={org.name}
+            channel={item.channel}
+            text={text}
+            visualBrief={brief || null}
+            when={when ? showDateTime(toInstant(when, org.timezone), org.timezone) : "Not planned yet"}
           />
-        )}
-      </Field>
-      <Field
-        label="Text"
-        hint={`${length.toLocaleString()} of ${limit.toLocaleString()} characters, hashtags included`}
-      >
-        {(p) => (
-          <textarea
-            {...p}
-            className="field min-h-48"
-            aria-invalid={length > limit}
-            disabled={!editable}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-          />
-        )}
-      </Field>
-      <Field label="Hashtags" hint="Separate them with spaces.">
-        {(p) => (
-          <input {...p} className="field" disabled={!editable} value={tags} onChange={(e) => setTags(e.target.value)} />
-        )}
-      </Field>
-      <Field label="Picture or video brief">
-        {(p) => (
-          <textarea
-            {...p}
-            className="field"
-            maxLength={4000}
-            disabled={!editable}
-            value={brief}
-            onChange={(e) => setBrief(e.target.value)}
-          />
-        )}
-      </Field>
-
+          <p className="text-sm text-soft">A likeness to check the wording. It updates as you type.</p>
+        </div>
+      </div>
       {item.postedUrl ? (
         <a href={item.postedUrl} target="_blank" rel="noopener noreferrer" className="text-lagoon underline">
           Open the post
