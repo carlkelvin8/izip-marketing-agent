@@ -1,7 +1,7 @@
 "use client";
 
 import { type LucideIcon, ShieldCheck, ShieldQuestion, Sparkles, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useOrg } from "@/components/shell";
 import { Button, Dialog, ErrorNote, Field, IconTile, Loaded, Notice, type TINT, Title } from "@/components/ui";
 import { agentName, can, leaveTo, type Org, type Schedule, send, usd, type Usage, useAction, useApi } from "@/lib/api";
@@ -384,6 +384,55 @@ function YourData() {
   );
 }
 
+/** The id of the section being read: the last one whose top has passed the upper third of the window. */
+function useCurrentSection(ids: string[]) {
+  const [current, setCurrent] = useState(ids[0]);
+  // A section picked from the menu stays current while its top is on screen, even near the bottom of the page.
+  const picked = useRef<string | null>(null);
+  const key = ids.join(" ");
+  useEffect(() => {
+    const list = key.split(" ");
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const chosen = picked.current ? document.getElementById(picked.current)?.getBoundingClientRect().top : undefined;
+      if (picked.current && chosen !== undefined && chosen > -40 && chosen < window.innerHeight / 2) {
+        setCurrent(picked.current);
+        return;
+      }
+      picked.current = null;
+      // At the very bottom the last section may be too short to reach the line, so it wins.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        setCurrent(list.at(-1));
+        return;
+      }
+      const line = window.innerHeight / 3;
+      let found = list[0];
+      for (const id of list) {
+        const top = document.getElementById(id)?.getBoundingClientRect().top;
+        if (top !== undefined && top <= line) found = id;
+      }
+      setCurrent(found);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [key]);
+  const pick = (id: string) => {
+    picked.current = id;
+    setCurrent(id);
+  };
+  return [current, pick] as const;
+}
+
 export default function SettingsPage() {
   const { org } = useOrg();
   const parts = [
@@ -392,6 +441,7 @@ export default function SettingsPage() {
     ["routines", "Routines"],
     ...(can(org.role, "admin") ? [["data", "Your data"]] : []),
   ];
+  const [current, pick] = useCurrentSection(parts.map(([id]) => id ?? ""));
   return (
     <>
       <Title text="How much the agent may do, what it may spend, and your data.">Settings</Title>
@@ -401,7 +451,9 @@ export default function SettingsPage() {
             <a
               key={id}
               href={`#${id}`}
-              className="flex min-h-11 items-center rounded-sm px-3.5 font-semibold text-soft hover:bg-pane hover:text-lagoon"
+              aria-current={id === current ? "location" : undefined}
+              onClick={() => pick(id ?? "")}
+              className="flex min-h-11 items-center rounded-sm border-l-3 border-transparent px-3.5 font-semibold text-soft hover:bg-pane hover:text-lagoon aria-[current=location]:border-lagoon aria-[current=location]:bg-pane aria-[current=location]:text-lagoon aria-[current=location]:shadow-sm"
             >
               {label}
             </a>
