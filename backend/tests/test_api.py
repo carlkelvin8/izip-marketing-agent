@@ -204,6 +204,37 @@ def test_a_queued_run_can_be_cancelled(as_user, make_org):
     assert me("PATCH", f"/orgs/{org}/runs/{run}", json={"isCancelled": True}).json()["status"] == "cancelled"
 
 
+def test_work_can_be_listed_by_state(admin, as_user, make_org):
+    org, owner = make_org()
+    me = as_user(owner)
+    runs = [me("POST", f"/orgs/{org}/runs", json={"objective": f"Task {i}"}).json()["id"] for i in range(4)]
+    for run, status in zip(runs, ["succeeded", "failed", "cancelled"], strict=False):
+        admin.execute("update app.agent_runs set status = %s where id = %s", (status, run))
+
+    def objectives(state: str) -> set[str]:
+        return {r["objective"] for r in me("GET", f"/orgs/{org}/runs?state={state}").json()["data"]}
+
+    assert objectives("active") == {"Task 3"}
+    assert objectives("done") == {"Task 0"}
+    assert objectives("stopped") == {"Task 1", "Task 2"}
+    assert len(me("GET", f"/orgs/{org}/runs").json()["data"]) == 4
+    assert me("GET", f"/orgs/{org}/runs?state=finished").status_code == 422
+
+
+def test_activity_can_be_listed_by_who_acted(admin, as_user, make_org):
+    org, owner = make_org()
+    me = as_user(owner)
+    admin.execute(
+        "insert into app.audit_log (org_id, actor_type, action, detail) values (%s, 'agent', 'memory.added', '{}')",
+        (org,),
+    )
+    people = {a["actorType"] for a in me("GET", f"/orgs/{org}/activity?actor=people").json()["data"]}
+    agent = [a["action"] for a in me("GET", f"/orgs/{org}/activity?actor=agent").json()["data"]]
+    assert people == {"user"}
+    assert agent == ["memory.added"]
+    assert me("GET", f"/orgs/{org}/activity?actor=robots").status_code == 422
+
+
 def test_the_run_detail_shows_actions_and_cost_but_not_the_transcript(db, admin, as_user, make_org):
     org, owner = make_org()
     run = new_run(admin, org)

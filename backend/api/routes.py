@@ -315,11 +315,24 @@ def start_run(
         return camel(row)
 
 
+RUN_STATES = {"active": ["queued", "running"], "done": ["succeeded"], "stopped": ["failed", "cancelled"]}
+
+
 @router.get("/orgs/{org_id}/runs")
-def list_runs(org_id: UUID, user: User, db: Db, page: Paging) -> Json:
+def list_runs(
+    org_id: UUID, user: User, db: Db, page: Paging, state: Literal["active", "done", "stopped"] | None = None
+) -> Json:
+    """state narrows the list: active is queued or running, stopped is failed or cancelled."""
+    statuses = RUN_STATES[state] if state else None
     with db.as_user(user) as tx:
         require(tx, org_id, user)
-        return page.of(tx, RUN, "app.agent_runs r where r.org_id = %s", (org_id,), "r.created_at desc, r.id")
+        return page.of(
+            tx,
+            RUN,
+            "app.agent_runs r where r.org_id = %s and (%s::text[] is null or r.status::text = any(%s::text[]))",
+            (org_id, statuses, statuses),
+            "r.created_at desc, r.id",
+        )
 
 
 @router.get("/orgs/{org_id}/runs/{run_id}")
@@ -730,14 +743,16 @@ def change_schedule(
 
 
 @router.get("/orgs/{org_id}/activity")
-def activity(org_id: UUID, user: User, db: Db, page: Paging) -> Json:
+def activity(org_id: UUID, user: User, db: Db, page: Paging, actor: Literal["people", "agent"] | None = None) -> Json:
+    """actor narrows the record: people is what users did, agent is what the agent and the system did."""
+    types = {"people": ["user"], "agent": ["agent", "system"]}[actor] if actor else None
     with db.as_user(user) as tx:
         require(tx, org_id, user)
         return page.of(
             tx,
             "id, actor_type, actor_id, action, target_id, detail, created_at",
-            "app.audit_log where org_id = %s",
-            (org_id,),
+            "app.audit_log where org_id = %s and (%s::text[] is null or actor_type::text = any(%s::text[]))",
+            (org_id, types, types),
             "id desc",
         )
 
