@@ -20,6 +20,7 @@ import { createContext, use, useState } from "react";
 import { can, leaveTo, type Me, type Org, send, useAction, useApi } from "@/lib/api";
 import { blueprint, BrandMark } from "./brand";
 import s from "./shell.module.css";
+import { Toaster } from "./toaster";
 import { Button, Dialog, ErrorNote, Loaded, Notice } from "./ui";
 
 const OrgContext = createContext<{ org: Org; refresh: () => void } | null>(null);
@@ -254,6 +255,7 @@ export function Shell({ orgId, children }: { orgId: string; children: React.Reac
           {children}
         </main>
       </div>
+      <Toaster />
     </OrgContext>
   );
 }

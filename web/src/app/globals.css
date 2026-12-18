@@ -118,3 +118,13 @@
     transition: none !important;
   }
 }
+
+@utility toast-in {
+  animation: toast-in 0.22s ease-out;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
