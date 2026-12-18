@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useOrg } from "@/components/shell";
 import { Button, ButtonLink, ErrorNote, Loaded, Notice, Status } from "@/components/ui";
 import { agentName, can, channelName, type RunDetail, send, type Step, usd, useAction, useApi } from "@/lib/api";
+import { type Progress, runProgress } from "@/lib/progress";
 import { showDateTime, showTime } from "@/lib/time";
 
 const ICONS: Record<Step["kind"], LucideIcon> = {
@@ -69,6 +70,51 @@ function Steps({ steps, timeZone }: { steps: Step[]; timeZone: string }) {
   );
 }
 
+/** The bar and the count, from the steps the agent really recorded. */
+function ProgressBar({ progress }: { progress: Progress }) {
+  if (progress.total === null) return null;
+  const share = Math.round((progress.done / Math.max(progress.total, 1)) * 100);
+  return (
+    <div className="grid gap-1.5">
+      <p className="text-sm font-semibold text-lagoon">
+        Step {Math.min(progress.done + 1, progress.total)} of {progress.total}
+      </p>
+      <div
+        role="progressbar"
+        aria-label="Progress of this work"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={share}
+        className="h-2.5 overflow-hidden rounded-full bg-wash"
+      >
+        <div className="h-full rounded-full bg-lagoon transition-[width] duration-500" style={{ width: `${share}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/** What the agent is doing now and what is still planned. */
+function Ahead({ progress }: { progress: Progress }) {
+  return (
+    <ol className="grid" aria-label="Still to do">
+      <li className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 pb-5">
+        <span className="grid size-9 place-items-center">
+          <span className="size-3 animate-ping rounded-full bg-lagoon motion-reduce:animate-none" />
+        </span>
+        <p className="working pt-1.5 font-semibold break-words">{progress.current}</p>
+      </li>
+      {progress.upcoming.map((next, i) => (
+        <li key={i} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 pb-5 last:pb-0">
+          <span className="grid size-9 place-items-center">
+            <span className="size-3 rounded-full border-2 border-dashed border-edge" />
+          </span>
+          <p className="pt-1.5 break-words text-soft">{next}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 const Made = ({ href, text, status }: { href: string; text: string; status: string }) => (
   <li>
     <Link href={href} className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 px-1 py-2 hover:bg-wash">
@@ -96,6 +142,7 @@ export default function WorkDetail() {
     <Loaded data={data} error={error} retry={() => void mutate()} rows={5}>
       {(run) => {
         const live = run.status === "queued" || run.status === "running";
+        const progress = runProgress(run.steps, run.status);
         const waiting = run.approvals.filter((a) => a.status === "pending").length;
         return (
           <>
@@ -116,6 +163,7 @@ export default function WorkDetail() {
                   </Button>
                 ) : null}
               </div>
+              {progress && !run.cancelRequested ? <ProgressBar progress={progress} /> : null}
             </header>
             <ErrorNote message={failed} />
             {run.errorMessage ? <Notice tone="bad">{run.errorMessage}</Notice> : null}
@@ -156,14 +204,9 @@ export default function WorkDetail() {
             ) : null}
             <section className="grid gap-4">
               <h2>What happened</h2>
-              {run.steps.length ? (
-                <Steps steps={run.steps} timeZone={org.timezone} />
-              ) : (
-                <p className="text-soft">
-                  {live ? "The first step shows up here as soon as it is done." : "No steps were recorded."}
-                </p>
-              )}
-              {run.status === "running" ? <p className="working text-soft">Working on the next step</p> : null}
+              {run.steps.length ? <Steps steps={run.steps} timeZone={org.timezone} /> : null}
+              {progress && !run.cancelRequested ? <Ahead progress={progress} /> : null}
+              {!run.steps.length && !live ? <p className="text-soft">No steps were recorded.</p> : null}
             </section>
           </>
         );
