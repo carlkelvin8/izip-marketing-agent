@@ -215,7 +215,21 @@ export default function CommandCenter() {
               error={approvals.error}
               retry={() => void approvals.mutate()}
               rows={1}
-              empty={approvals.data?.data.length === 0 ? <p className="text-soft">Nothing is waiting.</p> : false}
+              empty={
+                approvals.data?.data.length === 0 ? (
+                  <div className="flex items-center gap-3 rounded-sm border border-dashed border-[#cfd7ec] bg-pearl p-4">
+                    <IconTile icon={CircleCheck} tone="green" />
+                    <p className="grid text-sm">
+                      <strong className="text-base">Nothing is waiting</strong>
+                      <span className="text-soft">
+                        You are all caught up. New requests from the agent show up here.
+                      </span>
+                    </p>
+                  </div>
+                ) : (
+                  false
+                )
+              }
             >
               {(page) => (
                 <ul className="grid gap-2">
