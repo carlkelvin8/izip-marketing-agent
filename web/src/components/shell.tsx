@@ -6,6 +6,7 @@ import {
   CircleCheckBig,
   ClipboardList,
   Compass,
+  FlaskConical,
   History,
   LayoutGrid,
   LogOut,
@@ -58,16 +59,22 @@ function SignOut() {
         Sign out
       </Button>
       {asking ? (
-        <Dialog title="Sign out?" size="small" onClose={() => setAsking(false)}>
+        <Dialog
+          title="Sign out?"
+          size="small"
+          icon={LogOut}
+          onClose={() => setAsking(false)}
+          actions={
+            <>
+              <Button onClick={() => setAsking(false)}>Cancel</Button>
+              <Button look="primary" busy={busy} onClick={out}>
+                Sign out
+              </Button>
+            </>
+          }
+        >
           <p className="text-soft">You will need your email and password to sign in again.</p>
           <ErrorNote message={error} />
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button onClick={() => setAsking(false)}>Cancel</Button>
-            <Button look="primary" busy={busy} onClick={out}>
-              <LogOut aria-hidden className="size-4" />
-              Sign out
-            </Button>
-          </div>
         </Dialog>
       ) : null}
     </>
@@ -155,16 +162,21 @@ function Alerts({ org }: { org: Org }) {
   return (
     <>
       {org.aiMode === "simulated" ? (
-        <p
+        <div
           role="status"
-          className="flex w-fit flex-wrap items-center gap-x-2.5 gap-y-1 rounded-2xl border border-[#f0d48a] bg-[#fff6dc] px-3.5 py-1.5 text-sm font-semibold text-[#5a4410] sm:rounded-full"
+          className="flex items-center gap-3 rounded-[1.125rem] border border-[#f0d48a] bg-linear-to-r from-[#fff3d1] to-[#fffaf0] py-2.5 pr-4 pl-2.5 text-[#5a4410]"
         >
-          <span className="rounded-full bg-lit px-2 py-0.5 text-xs font-extrabold text-on-lit uppercase">
-            Simulated AI
+          <span className="grid size-10 shrink-0 place-items-center rounded-sm border border-[#f0d48a] bg-white text-[#9a6700]">
+            <FlaskConical aria-hidden className="size-5" />
           </span>
-          The steps run for real, but every text is canned and marked as simulated. Connect an AI provider for real
-          work.
-        </p>
+          <p className="grid text-sm leading-snug">
+            <strong className="font-extrabold text-[#3f2f08]">Simulated AI</strong>
+            <span>
+              The steps run for real, but every text is canned and marked as simulated. Connect an AI provider for real
+              work.
+            </span>
+          </p>
+        </div>
       ) : null}
       {org.aiMode === "not_configured" ? (
         <Notice tone="warn">No AI provider is connected, so the agent cannot start new work.</Notice>

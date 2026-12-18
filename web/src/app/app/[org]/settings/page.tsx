@@ -1,6 +1,6 @@
 "use client";
 
-import { type LucideIcon, ShieldCheck, ShieldQuestion, Sparkles } from "lucide-react";
+import { type LucideIcon, ShieldCheck, ShieldQuestion, Sparkles, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useOrg } from "@/components/shell";
 import { Button, Dialog, ErrorNote, Field, IconTile, Loaded, Notice, type TINT, Title } from "@/components/ui";
@@ -321,8 +321,22 @@ function DeleteOrganization({ onClose }: { onClose: () => void }) {
       leaveTo("/app");
     });
   return (
-    <Dialog title="Delete this organization?" onClose={onClose}>
-      <p>
+    <Dialog
+      title="Delete this organization?"
+      size="small"
+      icon={Trash2}
+      tone="red"
+      onClose={onClose}
+      actions={
+        <>
+          <Button onClick={onClose}>Keep it</Button>
+          <Button look="danger" busy={busy} disabled={typed !== org.name} onClick={remove}>
+            Delete for good
+          </Button>
+        </>
+      }
+    >
+      <p className="text-soft">
         The memory, documents, strategies, content and history of {org.name} will be gone for good. Download everything
         first if you may need it.
       </p>
@@ -332,12 +346,6 @@ function DeleteOrganization({ onClose }: { onClose: () => void }) {
         )}
       </Field>
       <ErrorNote message={error} />
-      <div className="flex flex-wrap gap-2">
-        <Button look="danger" busy={busy} disabled={typed !== org.name} onClick={remove}>
-          Delete for good
-        </Button>
-        <Button onClick={onClose}>Keep it</Button>
-      </div>
     </Dialog>
   );
 }

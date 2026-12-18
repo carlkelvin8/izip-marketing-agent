@@ -219,6 +219,8 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Sign out").click()
     confirm = page.get_by_role("dialog", name="Sign out?")
     expect(confirm).to_be_visible()
+    page.wait_for_timeout(300)  # let the opening animation finish
+    shot(page, "18-sign-out", full=False)
     confirm.get_by_role("button", name="Cancel").click()
     expect(page.get_by_role("dialog")).to_have_count(0)
     page.reload()

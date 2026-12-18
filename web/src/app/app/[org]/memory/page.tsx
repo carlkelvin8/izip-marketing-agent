@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { type Profile, ProfileForm } from "@/components/profile-form";
@@ -226,15 +227,23 @@ function DeleteDocument({ item, onClose, onDone }: { item: DocumentRow; onClose:
     onClose();
   };
   return (
-    <Dialog title="Delete this document?" onClose={onClose}>
-      <p>“{item.title}” will be gone for good, and the agent can no longer use it.</p>
+    <Dialog
+      title="Delete this document?"
+      size="small"
+      icon={Trash2}
+      tone="red"
+      onClose={onClose}
+      actions={
+        <>
+          <Button onClick={onClose}>Keep it</Button>
+          <Button look="danger" busy={busy} onClick={remove}>
+            Delete document
+          </Button>
+        </>
+      }
+    >
+      <p className="text-soft">“{item.title}” will be gone for good, and the agent can no longer use it.</p>
       <ErrorNote message={error} />
-      <div className="flex flex-wrap gap-2">
-        <Button look="danger" busy={busy} onClick={remove}>
-          Delete document
-        </Button>
-        <Button onClick={onClose}>Keep it</Button>
-      </div>
     </Dialog>
   );
 }

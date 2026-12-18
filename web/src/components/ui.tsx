@@ -228,12 +228,20 @@ export function Dialog({
   title,
   onClose,
   size = "wide",
+  icon,
+  tone = "blue",
+  actions,
   children,
 }: {
   title: string;
   onClose: () => void;
   /** "small" suits a short question such as a confirmation; "large" an editor with a preview beside it. */
   size?: "wide" | "small" | "large";
+  /** Shown beside the title; suits a confirmation. */
+  icon?: LucideIcon;
+  tone?: keyof typeof TINT;
+  /** Buttons for the footer, in reading order; the main action goes last. */
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -251,20 +259,30 @@ export function Dialog({
         e.preventDefault();
         onClose();
       }}
-      className={`m-auto max-h-[92dvh] ${{ small: "w-[min(28rem,calc(100vw-1.5rem))]", wide: "w-[min(44rem,calc(100vw-1.5rem))]", large: "w-[min(68rem,calc(100vw-1.5rem))]" }[size]} overflow-y-auto rounded-sm border border-edge bg-pearl p-0 text-ink`}
+      className={`m-auto max-h-[92dvh] ${{ small: "w-[min(28rem,calc(100vw-1.5rem))]", wide: "w-[min(44rem,calc(100vw-1.5rem))]", large: "w-[min(68rem,calc(100vw-1.5rem))]" }[size]} overflow-y-auto rounded-[1.125rem] border border-[#dfe4f1] bg-pane p-0 text-ink shadow-[0_24px_64px_-16px_rgb(11_16_41/0.4)]`}
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-lattice bg-pearl py-2 pr-2 pl-5">
-        <h2 id={id}>{title}</h2>
+      <div
+        className={`sticky top-0 z-10 flex items-center justify-between gap-3 bg-pane py-3 pr-3 pl-5 ${icon ? "" : "border-b border-[#edf0f7]"}`}
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          {icon ? <IconTile icon={icon} tone={tone} /> : null}
+          <h2 id={id}>{title}</h2>
+        </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="grid size-11 shrink-0 place-items-center rounded-sm hover:bg-wash"
+          className="grid size-11 shrink-0 place-items-center rounded-full text-soft hover:bg-pearl hover:text-ink"
         >
           <X aria-hidden className="size-5" />
         </button>
       </div>
-      <div className="grid gap-5 p-5">{children}</div>
+      <div className={`grid gap-4 px-5 ${icon ? "pt-1 pb-5" : "py-5"}`}>{children}</div>
+      {actions ? (
+        <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t border-[#edf0f7] bg-pearl px-5 py-3.5">
+          {actions}
+        </div>
+      ) : null}
     </dialog>
   );
 }
