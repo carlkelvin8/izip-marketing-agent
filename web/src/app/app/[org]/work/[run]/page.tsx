@@ -1,10 +1,22 @@
 "use client";
 
-import { Ban, ClipboardCheck, FileText, Info, ListTodo, type LucideIcon, Wrench } from "lucide-react";
+import {
+  ArrowLeft,
+  Ban,
+  CalendarDays,
+  ClipboardCheck,
+  Compass,
+  FileText,
+  Info,
+  ListTodo,
+  type LucideIcon,
+  Wallet,
+  Wrench,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useOrg } from "@/components/shell";
-import { Button, ButtonLink, ErrorNote, Loaded, Notice, Status } from "@/components/ui";
+import { Button, ButtonLink, ErrorNote, IconTile, Loaded, Notice, Status } from "@/components/ui";
 import { agentName, can, channelName, type RunDetail, send, type Step, usd, useAction, useApi } from "@/lib/api";
 import { type Progress, runProgress } from "@/lib/progress";
 import { showDateTime, showTime } from "@/lib/time";
@@ -45,9 +57,12 @@ function Steps({ steps, timeZone }: { steps: Step[]; timeZone: string }) {
       {steps.map((step) => {
         const Icon = step.ok ? ICONS[step.kind] : Ban;
         return (
-          <li key={step.seq} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 pb-5 last:pb-0">
+          <li
+            key={step.seq}
+            className="relative grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 pb-5 before:absolute before:top-10 before:bottom-1 before:left-[1.07rem] before:w-px before:bg-[#dfe4f1] last:pb-0 last:before:hidden"
+          >
             <span
-              className={`grid size-9 place-items-center ${step.ok ? "bg-wash text-lagoon" : "border border-bad text-bad"}`}
+              className={`relative grid size-9 place-items-center rounded-sm ${step.ok ? "bg-[#eaf0ff] text-lagoon" : "bg-[#fde8e8] text-bad"}`}
             >
               <Icon aria-hidden className="size-4" />
             </span>
@@ -115,10 +130,11 @@ function Ahead({ progress }: { progress: Progress }) {
   );
 }
 
-const Made = ({ href, text, status }: { href: string; text: string; status: string }) => (
+const Made = ({ href, text, status, icon }: { href: string; text: string; status: string; icon: LucideIcon }) => (
   <li>
-    <Link href={href} className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 px-1 py-2 hover:bg-wash">
-      <span className="break-words">{text}</span>
+    <Link href={href} className="flex min-h-14 items-center gap-3 px-5 py-3 hover:bg-pearl">
+      <IconTile icon={icon} tone={icon === Compass ? "violet" : "blue"} />
+      <span className="min-w-0 flex-1 font-semibold break-words">{text}</span>
       <Status value={status} />
     </Link>
   </li>
@@ -147,16 +163,26 @@ export default function WorkDetail() {
         return (
           <>
             <header className="grid gap-3">
-              <Link href={`${base}/work`} className="justify-self-start text-lagoon underline">
+              <Link
+                href={`${base}/work`}
+                className="flex min-h-11 items-center gap-1.5 justify-self-start font-semibold text-lagoon hover:underline"
+              >
+                <ArrowLeft aria-hidden className="size-4" />
                 All work
               </Link>
               <h1 className="max-w-4xl break-words">{run.objective}</h1>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-soft">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-soft">
                 <span aria-live="polite">
                   <Status value={run.status} label={run.cancelRequested && live ? "Stopping" : undefined} />
                 </span>
-                <span>Requested {showDateTime(run.createdAt, org.timezone)}</span>
-                <span>AI cost {usd(run.costMicros)}</span>
+                <span className="flex items-center gap-1.5 rounded-full bg-pane px-3 py-1 ring-1 ring-[#e4e8f3]">
+                  <CalendarDays aria-hidden className="size-4" />
+                  Requested {showDateTime(run.createdAt, org.timezone)}
+                </span>
+                <span className="flex items-center gap-1.5 rounded-full bg-pane px-3 py-1 ring-1 ring-[#e4e8f3]">
+                  <Wallet aria-hidden className="size-4" />
+                  AI cost {usd(run.costMicros)}
+                </span>
                 {live && can(org.role, "editor") ? (
                   <Button look="danger" busy={busy} disabled={run.cancelRequested} onClick={stop}>
                     Stop this work
@@ -178,36 +204,47 @@ export default function WorkDetail() {
                 The agent’s own check found this goal was not fully met. The last steps say why.
               </Notice>
             ) : null}
-            {run.reply ? (
-              <section className="grid gap-2 bg-pane p-5">
-                <h2>{live ? "Plan" : "Summary"}</h2>
-                <p className="max-w-prose break-words whitespace-pre-wrap">{run.reply}</p>
-              </section>
-            ) : null}
-            {run.strategies.length + run.content.length > 0 ? (
-              <section className="grid gap-3">
-                <h2>What it made</h2>
-                <ul className="divide-y divide-lattice border-y border-lattice">
-                  {run.strategies.map((s) => (
-                    <Made key={s.id} href={`${base}/strategy`} text={`Strategy: ${s.title}`} status={s.status} />
-                  ))}
-                  {run.content.map((c) => (
-                    <Made
-                      key={c.id}
-                      href={`${base}/content`}
-                      text={`${channelName(c.channel)}: ${c.title}`}
-                      status={c.status}
-                    />
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-            <section className="grid gap-4">
-              <h2>What happened</h2>
-              {run.steps.length ? <Steps steps={run.steps} timeZone={org.timezone} /> : null}
-              {progress && !run.cancelRequested ? <Ahead progress={progress} /> : null}
-              {!run.steps.length && !live ? <p className="text-soft">No steps were recorded.</p> : null}
-            </section>
+            <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+              <div className="grid gap-5">
+                {run.reply ? (
+                  <section className="card grid gap-2 border-[#c9d6fb] p-5 sm:p-6">
+                    <h2>{live ? "Plan" : "Summary"}</h2>
+                    <p className="max-w-prose break-words whitespace-pre-wrap">{run.reply}</p>
+                  </section>
+                ) : null}
+                <section className="card grid gap-4 p-5 sm:p-6">
+                  <h2>What happened</h2>
+                  {run.steps.length ? <Steps steps={run.steps} timeZone={org.timezone} /> : null}
+                  {progress && !run.cancelRequested ? <Ahead progress={progress} /> : null}
+                  {!run.steps.length && !live ? <p className="text-soft">No steps were recorded.</p> : null}
+                </section>
+              </div>
+              {run.strategies.length + run.content.length > 0 ? (
+                <section className="card grid overflow-hidden xl:sticky xl:top-8">
+                  <h2 className="px-5 pt-5 pb-3">What it made</h2>
+                  <ul className="divide-y divide-[#edf0f7] border-t border-[#edf0f7]">
+                    {run.strategies.map((s) => (
+                      <Made
+                        key={s.id}
+                        icon={Compass}
+                        href={`${base}/strategy`}
+                        text={`Strategy: ${s.title}`}
+                        status={s.status}
+                      />
+                    ))}
+                    {run.content.map((c) => (
+                      <Made
+                        key={c.id}
+                        icon={FileText}
+                        href={`${base}/content`}
+                        text={`${channelName(c.channel)}: ${c.title}`}
+                        status={c.status}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+            </div>
           </>
         );
       }}
