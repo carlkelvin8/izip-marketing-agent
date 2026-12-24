@@ -3,7 +3,7 @@ name = "izip-marketing-agent-backend"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
-  "anthropic>=2.22,<3",
+  "anthropic>=2.23.0,<3",
   "fastapi>=0.168,<1",
   "openai>=3.72,<4",
   "psycopg[binary,pool]>=3.3,<4",
